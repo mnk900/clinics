@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <rect width="600" height="400" fill="#0F172A"/>
+  <circle cx="300" cy="200" r="110" fill="#0D9488"/>
+  <circle cx="300" cy="200" r="95" fill="#34D399" opacity="0.4"/>
+  <rect x="20" y="20" width="120" height="40" rx="6" fill="#10B981"/>
+  <text x="80" y="45" font-family="sans-serif" font-weight="bold" font-size="16" fill="#FFFFFF" text-anchor="middle">AFTER</text>
+  <text x="300" y="360" font-family="sans-serif" font-weight="bold" font-size="18" fill="#34D399" text-anchor="middle">HydraFacial Glow & Skin Illumination</text>
+</svg>
