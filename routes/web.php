@@ -123,12 +123,16 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 /*
 |--------------------------------------------------------------------------
-| QR Check-In Mobile Scanner Workspace (Role & Camp Scoped)
+| QR Check-In Mobile Scanner Workspace (Role & Camp Scoped + Offline Sync)
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'active_staff', 'permission:qr.scan'])->prefix('scanner')->name('scanner.')->group(function () {
     Route::get('/', [ScannerController::class, 'index'])->name('index');
+    Route::post('/inspect', [ScannerController::class, 'inspect'])->middleware('throttle:120,1')->name('inspect');
     Route::post('/verify', [ScannerController::class, 'verify'])->middleware('throttle:120,1')->name('verify');
+    Route::post('/confirm/{registration}', [ScannerController::class, 'confirmCheckIn'])->middleware('throttle:120,1')->name('confirm');
+    Route::get('/search', [ScannerController::class, 'manualSearch'])->middleware('throttle:60,1')->name('search');
+    Route::post('/sync-offline', [ScannerController::class, 'syncOffline'])->middleware('throttle:30,1')->name('sync-offline');
     Route::post('/walk-in', [ScannerController::class, 'walkIn'])->middleware('permission:camps.register_walkin')->name('walkin');
 });
 
@@ -205,15 +209,22 @@ Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix
     Route::post('/quotations/{quotation}/approve-send', [InternationalAdminController::class, 'approveAndSendQuotation'])
         ->middleware('permission:quotations.approve_commercial')->name('quotations.approve');
 
-    // Medical & Dental Camps
+    // Medical & Dental Camps (Creation, QR Poster PDF, Visitor Filters, Outcomes, Analytics, CSV/Excel Export)
     Route::middleware('permission:camps.manage|camps.registrations.view')->group(function () {
         Route::get('/camps', [CampAdminController::class, 'index'])->name('camps.index');
+        Route::get('/camps/visitors', [CampAdminController::class, 'visitors'])->name('camps.visitors');
+        Route::get('/camps/analytics', [CampAdminController::class, 'analytics'])->name('camps.analytics');
+        Route::get('/camps/export', [CampAdminController::class, 'export'])
+            ->middleware('permission:appointments.export_pii|reports.export_anonymized|camps.manage')->name('camps.export');
         Route::get('/camps/{camp}', [CampAdminController::class, 'show'])->name('camps.show');
+        Route::get('/camps/{camp}/poster.pdf', [CampAdminController::class, 'downloadPosterPdf'])->name('camps.poster');
     });
     Route::middleware('permission:camps.manage')->group(function () {
         Route::post('/camps', [CampAdminController::class, 'store'])->name('camps.store');
+        Route::put('/camps/{camp}', [CampAdminController::class, 'update'])->name('camps.update');
         Route::post('/camps/{camp}/status', [CampAdminController::class, 'updateStatus'])->name('camps.status');
         Route::post('/camps/{camp}/staff', [CampAdminController::class, 'assignStaff'])->name('camps.staff');
+        Route::post('/camps/registrations/{registration}/cancel', [CampAdminController::class, 'cancelRegistration'])->name('camps.registrations.cancel');
     });
     Route::post('/camps/registrations/{registration}/screening', [CampAdminController::class, 'storeScreening'])
         ->middleware('permission:camps.screenings.manage')->name('camps.screening');

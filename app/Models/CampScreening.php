@@ -7,13 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 class CampScreening extends Model
 {
     protected $fillable = [
-        'camp_registration_id', 'clinician_id', 'screening_notes_enc',
-        'urgency_level', 'recommended_service_id',
+        'camp_registration_id', 'clinician_id', 'specialist_id',
+        'screening_notes_enc', 'follow_up_notes_enc',
+        'outcome_status', 'urgency_level', 'recommended_service_id',
         'clinic_referral_recommended', 'screened_at',
     ];
 
     protected $casts = [
         'screening_notes_enc' => 'encrypted',
+        'follow_up_notes_enc' => 'encrypted',
         'clinic_referral_recommended' => 'boolean',
         'screened_at' => 'datetime',
     ];
@@ -26,6 +28,11 @@ class CampScreening extends Model
     public function clinician()
     {
         return $this->belongsTo(User::class, 'clinician_id');
+    }
+
+    public function specialist()
+    {
+        return $this->belongsTo(Specialist::class);
     }
 
     public function recommendedService()
