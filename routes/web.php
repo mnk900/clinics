@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountSecurityController;
 use App\Http\Controllers\Admin\AppointmentAdminController;
 use App\Http\Controllers\Admin\BlockedSlotAdminController;
 use App\Http\Controllers\Admin\CampAdminController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\InternationalController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ScannerController;
 use App\Http\Controllers\SeoAndAiController;
 use App\Http\Controllers\ServiceController;
@@ -125,8 +127,15 @@ Route::prefix('design-preview')->name('design-preview.')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,auth_login');
+Route::get('/login/two-factor', [AuthController::class, 'showTwoFactorChallenge'])->name('login.two-factor');
+Route::post('/login/two-factor', [AuthController::class, 'verifyTwoFactorChallenge'])->middleware('throttle:5,1,auth_2fa')->name('login.two-factor.verify');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1,pwd_forgot')->name('password.email');
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1,pwd_reset')->name('password.update');
 
 /*
 |--------------------------------------------------------------------------
@@ -150,6 +159,13 @@ Route::middleware(['auth', 'active_staff', 'permission:qr.scan'])->prefix('scann
 */
 Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Staff Self-Service Account Security & Optional TOTP 2FA
+    Route::get('/account/security', [AccountSecurityController::class, 'index'])->name('account.security');
+    Route::post('/account/password', [AccountSecurityController::class, 'updatePassword'])->name('account.password');
+    Route::post('/account/2fa/enable', [AccountSecurityController::class, 'initiateTwoFactor'])->name('account.2fa.enable');
+    Route::post('/account/2fa/confirm', [AccountSecurityController::class, 'confirmTwoFactor'])->name('account.2fa.confirm');
+    Route::post('/account/2fa/disable', [AccountSecurityController::class, 'disableTwoFactor'])->name('account.2fa.disable');
 
     // Local Appointments
     Route::middleware('permission:appointments.view')->group(function () {
@@ -177,8 +193,13 @@ Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix
     Route::middleware('permission:patients.clinical_phi.view_edit')->group(function () {
         Route::post('/patients/{patient}/clinical-notes', [PatientAdminController::class, 'updateClinicalNotes'])->name('patients.clinical-notes');
         Route::post('/patients/{patient}/documents', [PatientAdminController::class, 'uploadDocument'])->name('patients.documents.upload');
+        Route::get('/patients/{patient}/export', [PatientAdminController::class, 'exportRecord'])->name('patients.export');
         Route::get('/documents/{document}/download', [PatientAdminController::class, 'downloadDocument'])->name('documents.download');
+        Route::get('/documents/{document}/signed-download', [PatientAdminController::class, 'signedDownloadDocument'])
+            ->middleware('signed')->name('documents.signed-download');
     });
+    Route::post('/patients/{patient}/anonymize', [PatientAdminController::class, 'anonymize'])
+        ->middleware('role:Super Administrator|Super Admin')->name('patients.anonymize');
     Route::post('/patients/merge', [PatientAdminController::class, 'merge'])
         ->middleware('permission:patients.merge_duplicates')->name('patients.merge');
 
@@ -323,6 +344,7 @@ Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix
         Route::get('/users', [SecurityAdminController::class, 'users'])->name('users.index');
         Route::post('/users', [SecurityAdminController::class, 'storeUser'])->name('users.store');
         Route::post('/users/{user}/role', [SecurityAdminController::class, 'updateUserRole'])->name('users.role');
+        Route::post('/users/{user}/unlock', [SecurityAdminController::class, 'unlockUser'])->name('users.unlock');
         Route::get('/roles', [SecurityAdminController::class, 'roles'])->name('roles.index');
         Route::post('/roles/{role}/permissions', [SecurityAdminController::class, 'updateRolePermissions'])->name('roles.permissions');
     });

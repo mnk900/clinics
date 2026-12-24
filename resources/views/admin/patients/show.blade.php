@@ -47,14 +47,30 @@
             </form>
             <div class="space-y-2 pt-3 border-t border-[#E6E9E5] text-xs">
                 @forelse($patient->documents as $doc)
-                <div class="flex justify-between items-center bg-[#F7F5F0] p-2.5 rounded-xl border border-[#E6E9E5]">
-                    <span class="font-semibold text-[#182B28]">{{ strtoupper($doc->category) }}</span>
-                    <a href="{{ route('admin.documents.download', $doc) }}" class="text-[#063833] font-bold hover:underline">Download</a>
+                <div class="flex justify-between items-center bg-[#F7F5F0] p-2.5 rounded-xl border border-[#E6E9E5] gap-2">
+                    <div>
+                        <span class="font-semibold text-[#182B28] block">{{ strtoupper($doc->category) }}</span>
+                        <span class="text-[10px] text-[#53615D]">Encrypted &bull; Signed 10m Link</span>
+                    </div>
+                    <a href="{{ $signedDocumentUrls[$doc->id] ?? route('admin.documents.download', $doc) }}" class="text-[#063833] font-bold hover:underline shrink-0">Download</a>
                 </div>
                 @empty
                 <p class="text-[#53615D]">No private documents stored.</p>
                 @endforelse
             </div>
+        </x-ui.card>
+
+        <x-ui.card padding="p-6" class="space-y-4">
+            <h2 class="font-bold text-[#182B28] text-sm border-b border-[#E6E9E5] pb-2">Privacy Rights &amp; Data Governance</h2>
+            <p class="text-[11px] text-[#53615D]">Patient records and medical imagery are never used for AI training, advertising, or unauthorized portfolios.</p>
+            <x-ui.button :href="route('admin.patients.export', $patient)" variant="secondary" size="sm" class="w-full" icon="download">Export Authorized Patient JSON</x-ui.button>
+            @if(auth()->user()->hasAnyRole(['Super Administrator', 'Super Admin']))
+            <form action="{{ route('admin.patients.anonymize', $patient) }}" method="POST" class="space-y-2 pt-3 border-t border-[#E6E9E5]" onsubmit="return confirm('Permanently anonymize this patient PII/PHI and purge private documents?');">
+                @csrf
+                <x-ui.input name="reason" label="Privacy Erasure Reason (Super Admin)" placeholder="Verified patient erasure request #..." required />
+                <x-ui.button type="submit" variant="danger" size="sm" class="w-full">Anonymize &amp; Purge Documents</x-ui.button>
+            </form>
+            @endif
         </x-ui.card>
         @endif
     </div>
@@ -98,6 +114,26 @@
                 @endif
             </div>
         </x-ui.card>
+
+        @if($canViewPhi)
+        <x-ui.card padding="p-6" class="space-y-4">
+            <h2 class="font-bold text-[#182B28]">Immutable Patient-Data Access History ({{ $accessHistory->count() }})</h2>
+            <div class="divide-y divide-[#E6E9E5] text-xs">
+                @forelse($accessHistory as $log)
+                <div class="py-2.5 flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                        <x-ui.badge variant="ivory">{{ strtoupper($log->action) }}</x-ui.badge>
+                        <strong class="text-[#182B28] ml-1">{{ $log->actor?->name ?? 'System' }}</strong>
+                        <span class="text-[#53615D]">({{ $log->actor_role }})</span>
+                    </div>
+                    <span class="text-[11px] font-mono text-[#53615D]">{{ $log->created_at?->format('M d, Y H:i:s') }} &bull; {{ $log->ip_address }}</span>
+                </div>
+                @empty
+                <p class="text-[#53615D] py-3">Access events are logged automatically.</p>
+                @endforelse
+            </div>
+        </x-ui.card>
+        @endif
     </div>
 </div>
 @endsection

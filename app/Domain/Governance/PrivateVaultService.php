@@ -4,9 +4,12 @@ namespace App\Domain\Governance;
 
 use App\Models\Patient;
 use App\Models\PatientDocument;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -101,12 +104,26 @@ class PrivateVaultService
         return $doc;
     }
 
-    public function download(PatientDocument $document): StreamedResponse
+    public function temporarySignedDownloadUrl(PatientDocument $document, int $minutes = 10): string
     {
+        return URL::temporarySignedRoute(
+            'admin.documents.signed-download',
+            now()->addMinutes(max(1, min(60, $minutes))),
+            ['document' => $document->id]
+        );
+    }
+
+    public function download(PatientDocument $document, ?User $actor = null): StreamedResponse
+    {
+        $resolvedActor = $actor ?? Auth::user();
+        if ($resolvedActor instanceof User) {
+            AccessControlGuard::requireDocumentAccess($resolvedActor, $document);
+        }
+
         AuditLogger::record('document_downloaded', $document, null, [
             'patient_id' => $document->patient_id,
             'category' => $document->category,
-        ]);
+        ], $resolvedActor?->id);
 
         $stored = Storage::disk($document->disk)->get($document->storage_path);
         if ($stored === null) {
@@ -114,6 +131,14 @@ class PrivateVaultService
         }
 
         $bytes = $document->is_encrypted ? Crypt::decrypt($stored) : $stored;
+
+        if ($document->sha256_checksum && ! hash_equals($document->sha256_checksum, hash('sha256', (string) $bytes))) {
+            AuditLogger::record('document_integrity_failure', $document, null, [
+                'patient_id' => $document->patient_id,
+            ], $resolvedActor?->id);
+            abort(500, 'Clinical document integrity check failed.');
+        }
+
         $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', (string) ($document->original_filename_enc ?: 'clinical_document'));
 
         return response()->streamDownload(function () use ($bytes) {
@@ -121,7 +146,9 @@ class PrivateVaultService
         }, $safeName, [
             'Content-Type' => $document->mime_type,
             'Content-Length' => (string) strlen((string) $bytes),
+            'Content-Disposition' => 'attachment; filename="' . $safeName . '"',
             'X-Content-Type-Options' => 'nosniff',
+            'X-Robots-Tag' => DataClassification::AI_POLICY['private_robots_header'],
             'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
         ]);
     }

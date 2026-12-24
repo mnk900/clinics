@@ -25,6 +25,12 @@
             <p class="text-[#53615D] text-xs border-t border-[#E6E9E5] pt-3">Authorized Clinical, Reception, Camp &amp; Administrative Portal</p>
         </div>
 
+        @if (session('status'))
+            <x-ui.alert variant="success" title="Notice">
+                {{ session('status') }}
+            </x-ui.alert>
+        @endif
+
         @if ($errors->any())
             <x-ui.alert variant="danger" title="Authentication Failed">
                 {{ $errors->first() }}
@@ -62,12 +68,16 @@
                     <input id="remember-me" type="checkbox" name="remember" class="rounded border-[#CDD4CE] text-[#063833] focus:ring-[#063833]">
                     <span>Keep me signed in</span>
                 </label>
-                <a href="{{ route('home') }}" class="text-[#063833] font-semibold hover:underline">&larr; Back to Website</a>
+                <a href="{{ route('password.request') }}" class="text-[#063833] font-semibold hover:underline">Forgot password?</a>
             </div>
 
             <x-ui.button type="submit" variant="primary" size="lg" class="w-full" icon="shield-check">
                 Sign In Securely
             </x-ui.button>
+
+            <div class="text-center">
+                <a href="{{ route('home') }}" class="text-xs text-[#53615D] hover:text-[#063833] font-medium">&larr; Back to Website</a>
+            </div>
         </form>
 
         <p class="text-center pt-4 border-t border-[#E6E9E5] text-[11px] text-[#667571]">

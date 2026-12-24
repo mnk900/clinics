@@ -14,8 +14,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'email', 'phone_e164', 'password', 'is_active',
-        'two_factor_secret', 'two_factor_recovery_codes',
-        'two_factor_confirmed_at', 'password_changed_at', 'last_login_at',
+        'password_changed_at', 'last_login_at',
     ];
 
     protected $hidden = [
@@ -31,12 +30,24 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'failed_login_attempts' => 'integer',
+            'locked_until' => 'datetime',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted',
             'two_factor_confirmed_at' => 'datetime',
             'password_changed_at' => 'datetime',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return ! empty($this->two_factor_secret) && $this->two_factor_confirmed_at !== null;
+    }
+
+    public function isLockedOut(): bool
+    {
+        return $this->locked_until !== null && $this->locked_until->isFuture();
     }
 
     public function specialist()

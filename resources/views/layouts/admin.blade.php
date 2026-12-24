@@ -286,6 +286,10 @@
 
         <!-- Sidebar Footer -->
         <div class="p-3 border-t border-white/10 space-y-2">
+            <a href="{{ route('admin.account.security') }}" title="Account Security & 2FA" class="flex items-center justify-center lg:justify-start gap-2 text-xs text-white/75 hover:text-[#C6A66B] py-2 px-3 rounded-xl hover:bg-white/5 transition {{ request()->routeIs('admin.account.*') ? 'bg-white/10 text-[#C6A66B]' : '' }}">
+                <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                <span x-show="!collapsed">Account Security &amp; 2FA</span>
+            </a>
             <a href="{{ route('home') }}" target="_blank" title="View Live Website" class="flex items-center justify-center lg:justify-start gap-2 text-xs text-white/75 hover:text-[#C6A66B] py-2 px-3 rounded-xl hover:bg-white/5 transition">
                 <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
                 <span x-show="!collapsed">View Live Website</span>

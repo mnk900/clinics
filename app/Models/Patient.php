@@ -13,13 +13,14 @@ class Patient extends Model
         'user_id', 'mrn', 'full_name', 'phone_e164', 'whatsapp_e164',
         'email', 'date_of_birth', 'gender', 'country_code', 'city',
         'preferred_language', 'patient_type', 'medical_history_enc',
-        'allergies_enc', 'created_by', 'updated_by', 'anonymized_at',
+        'allergies_enc', 'created_by', 'updated_by',
     ];
 
     protected $casts = [
         'date_of_birth' => 'date',
         'medical_history_enc' => 'encrypted',
         'allergies_enc' => 'encrypted',
+        'erasure_requested_at' => 'datetime',
         'anonymized_at' => 'datetime',
     ];
 

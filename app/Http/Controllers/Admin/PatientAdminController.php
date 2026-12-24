@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Governance\AuditLogger;
+use App\Domain\Governance\DataClassification;
+use App\Domain\Governance\PatientPrivacyService;
 use App\Domain\Governance\PrivateVaultService;
 use App\Domain\Identity\PatientIdentityService;
 use App\Http\Controllers\Controller;
@@ -15,6 +17,7 @@ class PatientAdminController extends Controller
     public function __construct(
         private readonly PrivateVaultService $vault,
         private readonly PatientIdentityService $identity,
+        private readonly PatientPrivacyService $privacy,
     ) {}
 
     public function index(Request $request)
@@ -58,11 +61,18 @@ class PatientAdminController extends Controller
         $canViewPhi = $request->user()->can('viewClinicalPhi', $patient);
         $patient->load(['appointments.service', 'appointments.specialist', 'inquiries', 'internationalCases.quotations', 'campRegistrations.camp', 'consents', 'documents']);
 
+        $signedDocumentUrls = [];
+        $accessHistory = collect();
+
         if ($canViewPhi) {
             AuditLogger::record('phi_viewed', $patient, null, ['mrn' => $patient->mrn]);
+            foreach ($patient->documents as $doc) {
+                $signedDocumentUrls[$doc->id] = $this->vault->temporarySignedDownloadUrl($doc, 10);
+            }
+            $accessHistory = $this->privacy->accessHistory($patient, 30);
         }
 
-        return view('admin.patients.show', compact('patient', 'canViewPhi'));
+        return view('admin.patients.show', compact('patient', 'canViewPhi', 'signedDocumentUrls', 'accessHistory'));
     }
 
     public function updateClinicalNotes(Request $request, Patient $patient)
@@ -108,10 +118,44 @@ class PatientAdminController extends Controller
         return back()->with('success', 'Document encrypted and saved to Private Vault.');
     }
 
-    public function downloadDocument(PatientDocument $document)
+    public function downloadDocument(Request $request, PatientDocument $document)
     {
         $this->authorize('view', $document);
-        return $this->vault->download($document);
+
+        return $this->vault->download($document, $request->user());
+    }
+
+    public function signedDownloadDocument(Request $request, PatientDocument $document)
+    {
+        $this->authorize('view', $document);
+
+        return $this->vault->download($document, $request->user());
+    }
+
+    public function exportRecord(Request $request, Patient $patient)
+    {
+        $this->authorize('viewClinicalPhi', $patient);
+
+        $payload = $this->privacy->exportPatientData($patient, $request->user());
+        $filename = 'patient-export-' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $patient->mrn) . '.json';
+
+        return response()->json($payload, 200, [
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'X-Robots-Tag' => DataClassification::AI_POLICY['private_robots_header'],
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    }
+
+    public function anonymize(Request $request, Patient $patient)
+    {
+        $validated = $request->validate([
+            'reason' => 'required|string|min:5|max:500',
+        ]);
+
+        $this->privacy->anonymizePatient($patient, $request->user(), $validated['reason']);
+
+        return redirect()->route('admin.patients.index')
+            ->with('success', "Patient record {$patient->mrn} has been anonymized and private clinical documents purged.");
     }
 
     public function merge(Request $request)

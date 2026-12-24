@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -56,7 +57,7 @@ class SecurityAdminController extends Controller
             'name' => 'required|string|max:150',
             'email' => 'required|email|unique:users,email',
             'phone_e164' => 'nullable|string|max:25',
-            'password' => 'required|string|min:12',
+            'password' => ['required', 'string', Password::min(12)->mixedCase()->numbers()->symbols()],
             'role' => 'required|exists:roles,name',
         ]);
 
@@ -88,6 +89,18 @@ class SecurityAdminController extends Controller
         AuditLogger::record('role_assigned', $user, ['roles' => $oldRoles], ['role' => $validated['role'], 'is_active' => $user->is_active]);
 
         return back()->with('success', "Updated access policy for {$user->name}.");
+    }
+
+    public function unlockUser(User $user)
+    {
+        $user->forceFill([
+            'failed_login_attempts' => 0,
+            'locked_until' => null,
+        ])->save();
+
+        AuditLogger::record('account_unlocked', $user, null, ['email' => $user->email]);
+
+        return back()->with('success', "Unlocked account for {$user->name}.");
     }
 
     public function auditLogs(Request $request)
