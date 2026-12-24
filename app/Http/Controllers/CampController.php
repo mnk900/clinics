@@ -215,7 +215,15 @@ class CampController extends Controller
             'source' => $registration->registration_source,
         ]);
 
-        return redirect($passUrl)->with('success', 'Camp attendance registration recorded! Present this QR pass at the camp desk for check-in. Please note this pass represents camp attendance, not a confirmed clinic appointment.');
+        return redirect($passUrl)
+            ->with('mc_analytics_event', [
+                'name' => 'camp_registration',
+                'params' => [
+                    'camp_city' => $lockedCamp->city,
+                    'camp_type' => $lockedCamp->camp_type,
+                ],
+            ])
+            ->with('success', 'Camp attendance registration recorded! Present this QR pass at the camp desk for check-in. Please note this pass represents camp attendance, not a confirmed clinic appointment.');
     }
 
     public function showPass(Request $request, CampRegistration $registration)

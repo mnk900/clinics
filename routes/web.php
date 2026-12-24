@@ -323,12 +323,16 @@ Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix
         Route::post('/cms/testimonials', [CmsAdminController::class, 'storeTestimonial'])->name('cms.testimonials.store');
         Route::post('/cms/testimonials/{testimonial}/toggle', [CmsAdminController::class, 'toggleTestimonial'])->name('cms.testimonials.toggle');
         Route::post('/cms/faqs', [CmsAdminController::class, 'storeFaq'])->name('cms.faqs.store');
+        Route::post('/cms/redirects', [CmsAdminController::class, 'storeRedirect'])->name('cms.redirects.store');
+        Route::delete('/cms/redirects/{redirect}', [CmsAdminController::class, 'destroyRedirect'])->name('cms.redirects.destroy');
     });
 
     // Notifications Management
     Route::middleware('permission:notifications.templates.manage|notifications.logs.view')->group(function () {
         Route::get('/notifications', [NotificationAdminController::class, 'index'])->name('notifications.index');
     });
+    Route::post('/notifications/channels', [NotificationAdminController::class, 'updateChannels'])
+        ->middleware('permission:notifications.templates.manage')->name('notifications.channels.update');
     Route::post('/notifications/templates/{template}', [NotificationAdminController::class, 'updateTemplate'])
         ->middleware('permission:notifications.templates.manage')->name('notifications.templates.update');
 

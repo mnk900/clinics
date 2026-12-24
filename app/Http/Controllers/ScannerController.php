@@ -110,6 +110,24 @@ class ScannerController extends Controller
             $registration->qrToken
         );
 
+        if ($result['status'] === 'success') {
+            $registration->loadMissing(['patient', 'camp']);
+            $recipient = $registration->patient?->phone_e164 ?: $registration->patient?->email;
+            if ($recipient) {
+                app(\App\Domain\Notifications\NotificationDispatchService::class)->send(
+                    'camp_checkin_ack',
+                    $recipient,
+                    [
+                        'patient_name' => $registration->patient?->full_name ?? 'Visitor',
+                        'registration_no' => $registration->registration_no,
+                        'camp_title' => $registration->camp?->title ?? 'Maxcare Camp',
+                    ],
+                    $registration->patient,
+                    $registration
+                );
+            }
+        }
+
         return response()->json([
             'success' => in_array($result['status'], ['success', 'duplicate', 'already_synced'], true),
             'scan_result' => $result['status'],

@@ -22,6 +22,20 @@
     $markdownAlternateUrl = $currentPathTrimmed === ''
         ? url('/index.md')
         : url('/' . $currentPathTrimmed . '.md');
+
+    $cdnBase = rtrim((string) \App\Models\ClinicSetting::getValue('cdn_asset_base_url', ''), '/');
+    $assetUrl = function (string $relPath) use ($cdnBase): string {
+        $ver = is_file(public_path($relPath)) ? ('?v=' . filemtime(public_path($relPath))) : '';
+        if ($cdnBase !== '' && str_starts_with(strtolower($cdnBase), 'https://')) {
+            return $cdnBase . '/' . ltrim($relPath, '/') . $ver;
+        }
+        return asset($relPath) . $ver;
+    };
+    $cssFile = is_file(public_path('css/maxcare-design-system.min.css')) ? 'css/maxcare-design-system.min.css' : 'css/maxcare-design-system.css';
+    $webMcpFile = is_file(public_path('js/maxcare-webmcp.min.js')) ? 'js/maxcare-webmcp.min.js' : 'js/maxcare-webmcp.js';
+    $analyticsFile = is_file(public_path('js/maxcare-analytics.min.js')) ? 'js/maxcare-analytics.min.js' : 'js/maxcare-analytics.js';
+    $ga4Id = trim((string) \App\Models\ClinicSetting::getValue('ga4_measurement_id', ''));
+    $flashAnalytics = session('mc_analytics_event');
 @endphp
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -77,9 +91,25 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="{{ asset('css/maxcare-design-system.css') }}">
+    <link rel="stylesheet" href="{{ $assetUrl($cssFile) }}">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
+
+    @if($ga4Id !== '' && preg_match('/^G-[A-Z0-9]{4,20}$/i', $ga4Id))
+    <!-- Privacy-Safe Google Analytics 4 (Zero PII/PHI, IP Anonymization, Ad Personalization Disabled) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4Id }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', @js($ga4Id), {
+            anonymize_ip: true,
+            allow_google_signals: false,
+            allow_ad_personalization_signals: false,
+            send_page_view: true
+        });
+    </script>
+    @endif
 
     <!-- Unified Schema.org JSON-LD Graph (Organization, MedicalClinic/LocalBusiness, WebSite, WebPage, BreadcrumbList) -->
     <script type="application/ld+json">{!! \App\Services\StructuredDataService::encode($baseSchemaGraph) !!}</script>
@@ -218,10 +248,15 @@
         </div>
     </footer>
 
+    @if(is_array($flashAnalytics) && ! empty($flashAnalytics['name']))
+        <div hidden data-mc-analytics-event="{{ $flashAnalytics['name'] }}" data-mc-analytics-params='@json($flashAnalytics["params"] ?? [])'></div>
+    @endif
+
     <script>
         if (window.lucide) { lucide.createIcons(); }
     </script>
-    <script defer src="{{ asset('js/maxcare-webmcp.js') }}"></script>
+    <script defer src="{{ $assetUrl($webMcpFile) }}"></script>
+    <script defer src="{{ $assetUrl($analyticsFile) }}"></script>
     @stack('scripts')
 </body>
 </html>

@@ -42,6 +42,8 @@ class ClinicSettingAdminController extends Controller
             'gbp_to_pkr_rate' => 'nullable|numeric|min:1',
             'aed_to_pkr_rate' => 'nullable|numeric|min:1',
             'robots_txt' => 'nullable|string|max:4000',
+            'ga4_measurement_id' => ['nullable', 'string', 'max:32', 'regex:/^G-[A-Z0-9]{4,20}$/i'],
+            'cdn_asset_base_url' => ['nullable', 'url', 'max:255', 'regex:/^https:\/\//i'],
             'verified_same_as_urls' => [
                 'nullable',
                 'string',

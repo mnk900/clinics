@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CmsPage;
 use App\Models\CmsPageRevision;
 use App\Models\Faq;
+use App\Models\SeoRedirect;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Testimonial;
@@ -22,8 +23,9 @@ class CmsAdminController extends Controller
         $services = Service::orderBy('title')->get(['id', 'title']);
         $testimonials = Testimonial::with('service:id,title')->latest()->get();
         $faqs = Faq::with('service:id,title')->orderBy('scope')->orderBy('display_order')->get();
+        $redirects = SeoRedirect::latest()->get();
 
-        return view('admin.cms.index', compact('pages', 'categories', 'services', 'testimonials', 'faqs'));
+        return view('admin.cms.index', compact('pages', 'categories', 'services', 'testimonials', 'faqs', 'redirects'));
     }
 
     public function specialties()
@@ -186,5 +188,53 @@ class CmsAdminController extends Controller
         Faq::create(array_merge($validated, ['is_published' => true, 'display_order' => $validated['display_order'] ?? 0]));
 
         return back()->with('success', 'FAQ added to knowledge base and JSON-LD schema.');
+    }
+
+    public function storeRedirect(Request $request)
+    {
+        $validated = $request->validate([
+            'source_path' => 'required|string|max:255',
+            'target_url' => 'required|string|max:500',
+            'status_code' => 'required|in:301,302',
+            'notes' => 'nullable|string|max:255',
+        ]);
+
+        $source = SeoRedirect::normalizePath($validated['source_path']);
+        $target = trim($validated['target_url']);
+
+        // Reject open-redirect protocol-relative targets and self-redirect loops
+        if (str_starts_with($target, '//') || (! str_starts_with($target, '/') && ! filter_var($target, FILTER_VALIDATE_URL))) {
+            return back()->withErrors(['target_url' => 'Target must be a relative path (starting with /) or a valid URL.']);
+        }
+        if (str_starts_with($target, '/') && SeoRedirect::normalizePath($target) === $source) {
+            return back()->withErrors(['target_url' => 'Source and target paths cannot be identical (redirect loop blocked).']);
+        }
+
+        $redirect = SeoRedirect::updateOrCreate(
+            ['source_path' => $source],
+            [
+                'target_url' => $target,
+                'status_code' => (int) $validated['status_code'],
+                'is_active' => true,
+                'notes' => $validated['notes'] ?? null,
+                'created_by' => $request->user()->id,
+            ]
+        );
+
+        AuditLogger::record('seo_redirect_saved', $redirect, null, [
+            'source_path' => $source,
+            'target_url' => $target,
+            'status_code' => $redirect->status_code,
+        ]);
+
+        return back()->with('success', "SEO redirect {$source} → {$target} ({$redirect->status_code}) saved.");
+    }
+
+    public function destroyRedirect(SeoRedirect $redirect)
+    {
+        AuditLogger::record('seo_redirect_deleted', $redirect, null, ['source_path' => $redirect->source_path]);
+        $redirect->delete();
+
+        return back()->with('success', 'SEO redirect rule removed.');
     }
 }

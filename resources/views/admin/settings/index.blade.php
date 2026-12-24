@@ -72,6 +72,11 @@
                 <x-ui.input type="number" step="0.01" name="aed_to_pkr_rate" label="AED → PKR Rate" :value="$settings['aed_to_pkr_rate'] ?? '75.70'" />
             </div>
 
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-[#E6E9E5]">
+                <x-ui.input name="ga4_measurement_id" label="Google Analytics 4 Measurement ID (Privacy-Safe, Zero PII)" placeholder="G-XXXXXXXXXX" :value="$settings['ga4_measurement_id'] ?? ''" />
+                <x-ui.input type="url" name="cdn_asset_base_url" label="Optional HTTPS CDN Asset Base URL" placeholder="https://cdn.maxcareclinics.pk" :value="$settings['cdn_asset_base_url'] ?? ''" />
+            </div>
+
             <div class="pt-4 border-t border-[#E6E9E5] space-y-4">
                 <div>
                     <x-ui.textarea name="verified_same_as_urls" label="Verified External Profile URLs (Schema.org sameAs — one HTTPS URL per line)" :rows="4" placeholder="https://www.instagram.com/your-verified-handle&#10;https://www.facebook.com/your-verified-page&#10;https://www.linkedin.com/company/your-verified-company" class="font-mono text-xs">{{ $settings['verified_same_as_urls'] ?? '' }}</x-ui.textarea>

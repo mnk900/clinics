@@ -83,7 +83,10 @@ class SeoAndAiController extends Controller
         }
         $xml .= '</urlset>';
 
-        return response($xml, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
+        return response($xml, 200, [
+            'Content-Type' => 'application/xml; charset=utf-8',
+            'Cache-Control' => 'public, max-age=300',
+        ]);
     }
 
     public function robots()
@@ -102,7 +105,10 @@ class SeoAndAiController extends Controller
 
         $content = ClinicSetting::getValue('robots_txt', $default) ?: $default;
 
-        return response($content, 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+        return response($content, 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Cache-Control' => 'public, max-age=300',
+        ]);
     }
 
     /**

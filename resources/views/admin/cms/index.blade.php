@@ -128,5 +128,48 @@
             </form>
         </x-ui.card>
     </div>
+
+    {{-- SEO Redirect Manager (301 / 302) --}}
+    <x-ui.card padding="p-6" class="space-y-4">
+        <div class="border-b border-[#E6E9E5] pb-3">
+            <h2 class="text-base font-bold text-[#182B28]">SEO URL Redirect Management (301 / 302)</h2>
+            <p class="text-xs text-[#53615D]">Preserve search rankings when retiring legacy URLs. Self-loops and open redirects are automatically blocked.</p>
+        </div>
+        <form action="{{ route('admin.cms.redirects.store') }}" method="POST" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end text-xs">
+            @csrf
+            <div class="md:col-span-4">
+                <x-ui.input name="source_path" label="Source Path" placeholder="/old-dental-page" required />
+            </div>
+            <div class="md:col-span-4">
+                <x-ui.input name="target_url" label="Target Path or URL" placeholder="/dental-care" required />
+            </div>
+            <div class="md:col-span-2">
+                <x-ui.select name="status_code" label="HTTP Status" :options="['301' => '301 Permanent', '302' => '302 Temporary']" selected="301" />
+            </div>
+            <div class="md:col-span-2">
+                <x-ui.button type="submit" variant="primary" size="md" class="w-full">Add Redirect</x-ui.button>
+            </div>
+        </form>
+
+        <div class="divide-y divide-[#E6E9E5] text-xs">
+            @forelse($redirects as $rd)
+            <div class="py-2.5 flex flex-wrap justify-between items-center gap-3">
+                <div class="space-x-2">
+                    <x-ui.badge variant="teal">{{ $rd->status_code }}</x-ui.badge>
+                    <span class="font-mono font-bold text-[#182B28]">{{ $rd->source_path }}</span>
+                    <span class="text-[#53615D]">&rarr;</span>
+                    <span class="font-mono text-[#063833]">{{ $rd->target_url }}</span>
+                    <span class="text-[11px] text-[#53615D]">({{ number_format($rd->hit_count) }} hits)</span>
+                </div>
+                <form action="{{ route('admin.cms.redirects.destroy', $rd) }}" method="POST">
+                    @csrf @method('DELETE')
+                    <x-ui.button type="submit" variant="danger" size="sm">Delete</x-ui.button>
+                </form>
+            </div>
+            @empty
+            <p class="text-[#53615D] py-3">No URL redirect rules configured yet.</p>
+            @endforelse
+        </div>
+    </x-ui.card>
 </div>
 @endsection

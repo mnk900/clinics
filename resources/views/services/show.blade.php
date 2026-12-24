@@ -23,11 +23,13 @@
 @endpush
 
 @section('content')
-    <x-treatment-template
-        :service="$service"
-        :category="$category"
-        :specialists="$specialists"
-        :relatedServices="$relatedServices"
-        :clinicHoursSummary="$clinicHoursSummary ?? []"
-    />
+    <div data-mc-treatment-slug="{{ $service->slug }}" data-mc-specialty-slug="{{ $category->slug }}">
+        <x-treatment-template
+            :service="$service"
+            :category="$category"
+            :specialists="$specialists"
+            :relatedServices="$relatedServices"
+            :clinicHoursSummary="$clinicHoursSummary ?? []"
+        />
+    </div>
 @endsection

@@ -408,7 +408,7 @@ class AiAgentReadinessTest extends TestCase
         $this->seedClinicalFixture();
 
         $home = $this->get('/')->assertStatus(200);
-        $home->assertSee('js/maxcare-webmcp.js', false)
+        $home->assertSee('js/maxcare-webmcp', false)
             ->assertSee('toolname="check_appointment_slots_form"', false)
             ->assertSee('tooldescription="', false);
 

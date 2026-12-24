@@ -116,15 +116,22 @@ class AppointmentAdminController extends Controller
         $appointment->update($updates);
         AuditLogger::record('appointment_status_changed', $appointment, ['status' => $oldStatus], ['status' => $newStatus]);
 
-        if ($newStatus === 'confirmed' && $appointment->displayPatientEmail()) {
-            $this->notifications->send('appointment_confirmed', $appointment->displayPatientEmail(), [
-                'patient_name' => $appointment->displayPatientName(),
-                'reference_no' => $appointment->reference_no,
-                'service_name' => $appointment->service?->title ?? 'Consultation',
-                'specialist_name' => $appointment->specialist?->name ?? 'Assigned Specialist',
-                'date' => Carbon::parse($appointment->appointment_date)->format('D, M d, Y'),
-                'time' => Carbon::parse($appointment->appointment_time_slot)->format('g:i A'),
-            ], $appointment->patient, $appointment);
+        if (in_array($newStatus, ['confirmed', 'rescheduled'], true)) {
+            $tplCode = $newStatus === 'confirmed' ? 'appointment_confirmed' : 'appointment_rescheduled';
+            $channels = array_filter([
+                'email' => $appointment->displayPatientEmail(),
+                'whatsapp' => $appointment->patient?->whatsapp_e164 ?: $appointment->patient?->phone_e164,
+            ]);
+            if (! empty($channels)) {
+                $this->notifications->sendMultiChannel($tplCode, $channels, [
+                    'patient_name' => $appointment->displayPatientName(),
+                    'reference_no' => $appointment->reference_no,
+                    'service_name' => $appointment->service?->title ?? 'Consultation',
+                    'specialist_name' => $appointment->specialist?->name ?? 'Assigned Specialist',
+                    'date' => Carbon::parse($appointment->appointment_date)->format('D, M d, Y'),
+                    'time' => Carbon::parse($appointment->appointment_time_slot)->format('g:i A'),
+                ], $appointment->patient, $appointment);
+            }
         }
 
         return back()->with('success', "Appointment {$appointment->reference_no} updated to {$newStatus}.");

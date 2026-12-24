@@ -29,6 +29,11 @@ class ClinicSetting extends Model
         'sar_to_pkr_rate',
         'robots_txt',
         'verified_same_as_urls',
+        'ga4_measurement_id',
+        'cdn_asset_base_url',
+        'notif_email_enabled',
+        'notif_whatsapp_enabled',
+        'notif_sms_enabled',
     ];
 
     protected $fillable = [

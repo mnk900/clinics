@@ -271,35 +271,70 @@ class RolesAndPermissionsSeeder extends Seeder
             CmsPage::updateOrCreate(['slug' => $p['slug']], array_merge($p, ['verified_at' => now()]));
         }
 
-        // Seed Notification Templates
+        // Seed All 9 Required Notification Templates (Zero Clinical PHI in Ordinary Messaging)
         $templates = [
             [
                 'code' => 'appointment_received',
-                'name' => 'Appointment Request Received (Email)',
+                'name' => '1. Appointment Request Received',
                 'channel' => 'email',
                 'subject' => 'Maxcare Clinics — Appointment Request {{reference_no}}',
-                'body_template' => "Dear {{patient_name}},\n\nYour appointment request ({{reference_no}}) for {{service_name}} on {{date}} at {{time}} has been recorded.\nOur reception team will confirm shortly.\n\nMaxcare Clinics, Chandni Chowk, Rawalpindi.",
+                'body_template' => "Dear {{patient_name}},\n\nYour appointment request ({{reference_no}}) for {{service_name}} on {{date}} at {{time}} has been recorded.\nOur reception desk will confirm your slot shortly.\n\nMaxcare Clinics, Satellite Town, Rawalpindi.",
             ],
             [
                 'code' => 'appointment_confirmed',
-                'name' => 'Appointment Confirmed (WhatsApp/Email)',
+                'name' => '2. Appointment Confirmation',
                 'channel' => 'email',
                 'subject' => 'Confirmed: Maxcare Appointment {{reference_no}}',
-                'body_template' => "Dear {{patient_name}},\n\nYour appointment ({{reference_no}}) for {{service_name}} with {{specialist_name}} on {{date}} at {{time}} is CONFIRMED.\nPlease arrive 10 minutes early with your QR check-in pass.\n\nMaxcare Clinics Rawalpindi.",
+                'body_template' => "Dear {{patient_name}},\n\nYour appointment ({{reference_no}}) with {{specialist_name}} on {{date}} at {{time}} is CONFIRMED.\nPlease arrive 10 minutes early at Satellite Town, Chandni Chowk, Rawalpindi.\n\nMaxcare Clinics.",
+            ],
+            [
+                'code' => 'appointment_rescheduled',
+                'name' => '3. Appointment Rescheduling',
+                'channel' => 'email',
+                'subject' => 'Rescheduled: Maxcare Appointment {{reference_no}}',
+                'body_template' => "Dear {{patient_name}},\n\nYour appointment ({{reference_no}}) has been updated to {{date}} at {{time}} with {{specialist_name}}.\nIf you need to adjust this timing, please contact our Rawalpindi reception desk.\n\nMaxcare Clinics.",
+            ],
+            [
+                'code' => 'international_enquiry_ack',
+                'name' => '4. International Enquiry Acknowledgement',
+                'channel' => 'email',
+                'subject' => 'MAXCARE INTERNATIONAL — Enquiry Reference {{case_no}}',
+                'body_template' => "Dear {{patient_name}},\n\nYour enquiry reference is {{case_no}}.\n{{disclaimer}}\n\nOur International Patient Coordinator will review your submission and reply with next steps.\n\nMAXCARE INTERNATIONAL Desk.",
             ],
             [
                 'code' => 'international_quotation_sent',
-                'name' => 'MAXCARE INTERNATIONAL Quotation Issued',
+                'name' => '5. Quotation Availability Notice',
                 'channel' => 'email',
-                'subject' => 'MAXCARE INTERNATIONAL — Treatment Quotation {{quote_no}}',
-                'body_template' => "Dear {{patient_name}},\n\nYour personalized treatment quotation ({{quote_no}}) totaling {{total}} (valid until {{valid_until}}) is ready for review:\n{{quote_url}}\n\nMAXCARE INTERNATIONAL Concierge Desk.",
+                'subject' => 'MAXCARE INTERNATIONAL — Preliminary Quotation {{quote_no}} Ready',
+                'body_template' => "Dear {{patient_name}},\n\nYour preliminary treatment quotation ({{quote_no}}) valid until {{valid_until}} is available in our secure portal:\n{{quote_url}}\n\nFor your privacy, clinical details are not included in this email.\n\nMAXCARE INTERNATIONAL Concierge Desk.",
             ],
             [
                 'code' => 'camp_registration_pass',
-                'name' => 'Medical Camp Registration QR Pass',
+                'name' => '6. Medical Camp Registration Acknowledgement',
                 'channel' => 'email',
-                'subject' => 'Your QR Check-In Pass — {{camp_title}}',
-                'body_template' => "Dear {{patient_name}},\n\nYou are registered for {{camp_title}} ({{registration_no}}). Present your personal QR pass at the camp registration desk:\n{{pass_url}}\n\nMaxcare Clinics Community Outreach.",
+                'subject' => 'Camp Registration Pass ({{registration_no}}) — {{camp_title}}',
+                'body_template' => "Dear {{patient_name}},\n\nYour camp attendance registration ({{registration_no}}) for {{camp_title}} is recorded.\nPresent your QR pass at the camp check-in desk:\n{{pass_url}}\n\nNote: This confirms camp attendance registration only, not a clinic appointment.\n\nMaxcare Clinics.",
+            ],
+            [
+                'code' => 'camp_reminder',
+                'name' => '7. Medical Camp Reminder',
+                'channel' => 'whatsapp',
+                'subject' => 'Reminder: {{camp_title}} Tomorrow',
+                'body_template' => "Reminder from Maxcare Clinics: {{camp_title}} takes place on {{camp_date}} at {{venue}} ({{city}}). Please bring your registration number {{registration_no}} for quick QR check-in.",
+            ],
+            [
+                'code' => 'camp_checkin_ack',
+                'name' => '8. Camp Check-In Acknowledgement',
+                'channel' => 'sms',
+                'subject' => 'Checked In — {{camp_title}}',
+                'body_template' => "Maxcare Clinics: Thank you {{patient_name}}, your check-in ({{registration_no}}) at {{camp_title}} is confirmed. Please wait for your turn at the consultation area.",
+            ],
+            [
+                'code' => 'followup_reminder',
+                'name' => '9. Patient Follow-Up Reminder',
+                'channel' => 'whatsapp',
+                'subject' => 'Follow-Up Reminder — Maxcare Clinics',
+                'body_template' => "Hello {{patient_name}}, this is a courtesy follow-up reminder from Maxcare Clinics regarding reference {{reference_no}}. Please contact our Rawalpindi reception desk if you would like to schedule or update your visit.",
             ],
         ];
         foreach ($templates as $tpl) {

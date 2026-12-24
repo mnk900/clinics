@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Maxcare Clinics | Dental, Aesthetic & International Healthcare Rawalpindi')
-@section('meta_description', 'Maxcare Clinics Rawalpindi — Care Comes First, Confidence Follows. Accredited specialists, priority online booking, medical camps, and MAXCARE INTERNATIONAL care.')
+@section('title', 'Maxcare Clinics | Dentist, Dental Clinic, Dermatology & Hair Transplant in Rawalpindi')
+@section('meta_description', 'Maxcare Clinics in Satellite Town, Rawalpindi — Trusted dentist in Rawalpindi offering dental implants, aesthetic dermatology, and hair restoration for local & international patients.')
 
 @section('content')
 @php

@@ -35,12 +35,60 @@ class MediaUploadService
         }
 
         $file->move($destination, $filename);
+        $fullPath = $destination . DIRECTORY_SEPARATOR . $filename;
+
+        // Optimize uploaded raster image: compress, strip EXIF, and emit modern WebP & AVIF siblings where supported
+        $this->generateCompressedModernSiblings($fullPath, $mime, $destination, pathinfo($filename, PATHINFO_FILENAME));
 
         if ($previousPath && str_starts_with($previousPath, 'uploads/')) {
             $this->deletePublicImage($previousPath);
         }
 
         return $relativeDir . '/' . $filename;
+    }
+
+    private function generateCompressedModernSiblings(string $fullPath, string $mime, string $destination, string $baseName, int $maxWidth = 1600): void
+    {
+        if (! function_exists('imagecreatetruecolor') || ! is_file($fullPath)) {
+            return;
+        }
+
+        $src = match ($mime) {
+            'image/jpeg' => @imagecreatefromjpeg($fullPath),
+            'image/png' => @imagecreatefrompng($fullPath),
+            'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($fullPath) : false,
+            default => false,
+        };
+        if (! $src) {
+            return;
+        }
+
+        $origW = imagesx($src);
+        $origH = imagesy($src);
+        $targetW = $origW > $maxWidth ? $maxWidth : $origW;
+        $targetH = $origW > 0 ? (int) round(($origH / $origW) * $targetW) : $origH;
+
+        $dst = imagecreatetruecolor($targetW, $targetH);
+        imagealphablending($dst, false);
+        imagesavealpha($dst, true);
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $targetW, $targetH, $origW, $origH);
+
+        // Re-save compressed primary image (strips EXIF metadata)
+        if ($mime === 'image/jpeg') {
+            @imagejpeg($dst, $fullPath, 82);
+        } elseif ($mime === 'image/png') {
+            @imagepng($dst, $fullPath, 7);
+        }
+
+        if ($mime !== 'image/webp' && function_exists('imagewebp')) {
+            @imagewebp($dst, $destination . DIRECTORY_SEPARATOR . $baseName . '.webp', 80);
+        }
+        if (function_exists('imageavif')) {
+            @imageavif($dst, $destination . DIRECTORY_SEPARATOR . $baseName . '.avif', 65);
+        }
+
+        imagedestroy($src);
+        imagedestroy($dst);
     }
 
     /**

@@ -1,10 +1,37 @@
 @extends('layouts.app')
 
-@section('title', $category->meta_title ?: ($category->title . ' | Maxcare Clinics'))
-@section('meta_description', $category->meta_description ?: ($category->description ?: ($category->title . ' at Maxcare Clinics Rawalpindi.')))
+@php
+    $localSeoDefaults = [
+        'dental-care' => [
+            'title' => 'Dentist & Dental Clinic in Rawalpindi | Dental Implants Rawalpindi | Maxcare Clinics',
+            'desc' => 'Consult an experienced dentist in Rawalpindi at Maxcare Dental Clinic, Satellite Town — offering dental implants, orthodontics, cosmetic dentistry, and restorative oral care.',
+            'focus' => 'Dental Clinic & Dental Implants in Rawalpindi',
+        ],
+        'aesthetics-dermatology' => [
+            'title' => 'Dermatology & Aesthetic Clinic in Rawalpindi | Maxcare Clinics',
+            'desc' => 'Clinical dermatology and aesthetic clinic in Rawalpindi at Maxcare Clinics, Satellite Town — evidence-based skin care, laser procedures, and specialist consultations.',
+            'focus' => 'Dermatology & Aesthetic Clinic in Rawalpindi',
+        ],
+        'hair-restoration' => [
+            'title' => 'Hair Transplant & Hair Restoration Clinic in Rawalpindi | Maxcare Clinics',
+            'desc' => 'Specialist hair transplant and hair restoration services in Satellite Town, Rawalpindi at Maxcare Clinics — individualized clinical scalp assessment and restoration care.',
+            'focus' => 'Hair Transplant & Restoration in Rawalpindi',
+        ],
+    ];
+    $seoFallback = $localSeoDefaults[$category->slug] ?? [
+        'title' => $category->title . ' in Rawalpindi | Maxcare Clinics',
+        'desc' => ($category->description ?: $category->title) . ' at Maxcare Clinics, Satellite Town, Rawalpindi.',
+        'focus' => $category->title . ' in Rawalpindi',
+    ];
+    $resolvedTitle = $category->meta_title ?: $seoFallback['title'];
+    $resolvedDesc = $category->meta_description ?: $seoFallback['desc'];
+@endphp
+
+@section('title', $resolvedTitle)
+@section('meta_description', $resolvedDesc)
 @section('canonical_url', $category->canonical_url ?: route('services.category', $category->slug))
-@section('og_title', $category->og_title ?: ($category->meta_title ?: ($category->title . ' | Maxcare Clinics')))
-@section('og_description', $category->og_description ?: ($category->meta_description ?: ($category->description ?: ($category->title . ' at Maxcare Clinics Rawalpindi.'))))
+@section('og_title', $category->og_title ?: $resolvedTitle)
+@section('og_description', $category->og_description ?: $resolvedDesc)
 @if($category->og_image_path)
     @section('og_image', asset($category->og_image_path))
 @endif
@@ -21,9 +48,18 @@
             ['label' => 'Our Specialties', 'url' => route('specialties.index')],
             ['label' => $category->title],
         ]" />
-        <x-ui.badge variant="teal">Clinical Department</x-ui.badge>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#182B28]">{{ $category->title }}</h1>
+        <x-ui.badge variant="teal">{{ $seoFallback['focus'] }}</x-ui.badge>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#182B28]">{{ $category->title }} — Rawalpindi</h1>
         <p class="text-sm sm:text-base text-[#53615D] max-w-2xl leading-relaxed">{{ $category->description }}</p>
+        <div class="flex flex-wrap gap-3 pt-2 text-xs font-semibold">
+            <a href="{{ route('specialties.dental') }}" class="text-[#063833] hover:underline">Dental Clinic Rawalpindi</a>
+            <span class="text-[#C6A66B]" aria-hidden="true">&bull;</span>
+            <a href="{{ route('specialties.aesthetics') }}" class="text-[#063833] hover:underline">Dermatology &amp; Aesthetic Clinic Rawalpindi</a>
+            <span class="text-[#C6A66B]" aria-hidden="true">&bull;</span>
+            <a href="{{ route('specialties.hair') }}" class="text-[#063833] hover:underline">Hair Transplant Rawalpindi</a>
+            <span class="text-[#C6A66B]" aria-hidden="true">&bull;</span>
+            <a href="{{ route('doctors.index') }}" class="text-[#063833] hover:underline">Meet Our Specialists</a>
+        </div>
     </div>
 </section>
 

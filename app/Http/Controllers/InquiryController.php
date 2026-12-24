@@ -75,6 +75,11 @@ class InquiryController extends Controller
             ], 201);
         }
 
-        return back()->with('success', 'Thank you! Your enquiry (' . $inquiry->reference_no . ') has been received. Our team will contact you within ' . $slaHours . ' business hours.');
+        return back()
+            ->with('mc_analytics_event', [
+                'name' => 'enquiry_submitted',
+                'params' => ['enquiry_type' => $enquiryType, 'channel' => 'website'],
+            ])
+            ->with('success', 'Thank you! Your enquiry (' . $inquiry->reference_no . ') has been received. Our team will contact you within ' . $slaHours . ' business hours.');
     }
 }

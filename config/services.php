@@ -35,4 +35,18 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'enabled' => env('WHATSAPP_NOTIFICATIONS_ENABLED', true),
+        'api_url' => env('WHATSAPP_CLOUD_API_URL', 'https://graph.facebook.com/v20.0'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
+    ],
+
+    'sms' => [
+        'enabled' => env('SMS_NOTIFICATIONS_ENABLED', true),
+        'gateway_url' => env('SMS_GATEWAY_URL'),
+        'api_key' => env('SMS_GATEWAY_API_KEY'),
+        'sender_id' => env('SMS_SENDER_ID', 'MAXCARE'),
+    ],
+
 ];

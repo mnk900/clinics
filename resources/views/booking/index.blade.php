@@ -387,6 +387,9 @@
                     this.submitting = false;
                     if (res.ok && data.success) {
                         this.confirmationData = data.appointment;
+                        if (window.maxcareTrack) {
+                            window.maxcareTrack('appointment_request', { visit_type: this.visitType || 'in_clinic' });
+                        }
                         this.whatsappUrl = data.whatsapp_url;
                         this.icsUrl = data.ics_url;
                         this.step = 5;

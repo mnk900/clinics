@@ -237,7 +237,13 @@ class InternationalController extends Controller
 
         $confirmationUrl = URL::temporarySignedRoute('international.confirmation', now()->addDays(14), ['caseNo' => $case->case_no]);
 
-        return redirect($confirmationUrl);
+        return redirect($confirmationUrl)->with('mc_analytics_event', [
+            'name' => 'international_quote_request',
+            'params' => [
+                'pathway' => 'international',
+                'currency' => $validated['preferred_currency'],
+            ],
+        ]);
     }
 
     /** Step 2 & Step 3: Signed Confirmation Page + Secure Medical Records Upload */
