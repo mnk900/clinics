@@ -410,7 +410,7 @@
                             <p class="text-slate-700 text-sm">
                                 <strong>WhatsApp:</strong> <a href="https://wa.me/{{ $clinicSettings['phone_whatsapp'] ?? '923000000000' }}" target="_blank" class="text-emerald-600 font-semibold hover:underline">+{{ $clinicSettings['phone_whatsapp'] ?? '923000000000' }}</a>
                             </p>
-                            <p class="text-xs text-slate-500 mt-1">{{ $clinicSettings['clinic_email'] ?? 'info@maxcareclinics.pk' }}</p>
+                            <p class="text-xs text-slate-500 mt-1">{{ $clinicSettings['clinic_email'] ?? $clinicSettings['email_primary'] ?? 'info@maxcareclinics.pk' }}</p>
                         </div>
                     </div>
                 </div>

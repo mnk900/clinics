@@ -83,7 +83,7 @@ class AppointmentAdminController extends Controller
 
         $callback = function () use ($appointments) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, ['Ref Code', 'Patient Name', 'Phone', 'Email', 'Service', 'Specialist', 'Date', 'Time Slot', 'Status', 'Notes']);
+            fputcsv($file, ['Ref Code', 'Patient Name', 'Phone', 'Email', 'Service', 'Specialist', 'Date', 'Time Slot', 'Status', 'Notes'], ',', '"', '');
 
             foreach ($appointments as $apt) {
                 fputcsv($file, [
@@ -97,7 +97,7 @@ class AppointmentAdminController extends Controller
                     $apt->appointment_time_slot,
                     strtoupper($apt->status),
                     $apt->patient_notes
-                ]);
+                ], ',', '"', '');
             }
             fclose($file);
         };

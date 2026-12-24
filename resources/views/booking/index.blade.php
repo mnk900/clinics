@@ -287,12 +287,16 @@
                 this.availableSlots = [];
                 this.slotReason = null;
                 
-                let url = `/api/booking/available-slots?date=${this.appointmentDate}`;
+                let url = `{{ route('booking.slots') }}?date=${encodeURIComponent(this.appointmentDate)}`;
                 if(this.selectedSpecialist) {
-                    url += `&specialist_id=${this.selectedSpecialist}`;
+                    url += `&specialist_id=${encodeURIComponent(this.selectedSpecialist)}`;
                 }
 
-                fetch(url)
+                fetch(url, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                })
                     .then(res => res.json())
                     .then(data => {
                         this.loadingSlots = false;
@@ -316,10 +320,11 @@
                 this.submitting = true;
                 this.errorMessage = '';
 
-                fetch('/api/booking/store', {
+                fetch('{{ route('booking.store') }}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                     },
                     body: JSON.stringify({

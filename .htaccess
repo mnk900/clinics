@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+    Options -Indexes
+    RewriteEngine On
+    RewriteBase /maxcare_clinic/
+
+    # Deny access to hidden files (.env, .git, .htaccess, etc.)
+    RewriteRule (^|/)\. - [F,L]
+
+    # Redirect root project URLs cleanly into Laravel's public/ front controller
+    RewriteCond %{REQUEST_URI} !^/maxcare_clinic/public(/|$)
+    RewriteRule ^(.*)$ /maxcare_clinic/public/$1 [R=302,L]
+</IfModule>

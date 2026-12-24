@@ -342,8 +342,8 @@ class DatabaseSeeder extends Seeder
             ['title' => 'FUE Hair Transplant - 3,800 Grafts Transformation'],
             [
                 'service_id' => $s7->id,
-                'before_image_path' => 'images/cases/hair-before.jpg',
-                'after_image_path' => 'images/cases/hair-after.jpg',
+                'before_image_path' => 'images/cases/hair-before.svg',
+                'after_image_path' => 'images/cases/hair-after.svg',
                 'case_summary' => '32-year-old male patient presenting with Norwood Stage 4 pattern baldness. Achieved dense coverage and natural hairline at 8 months post-op.',
                 'is_published' => true,
             ]
@@ -353,8 +353,8 @@ class DatabaseSeeder extends Seeder
             ['title' => 'Hollywood Smile Makeover - 20 E-Max Porcelain Veneers'],
             [
                 'service_id' => $s1->id,
-                'before_image_path' => 'images/cases/smile-before.jpg',
-                'after_image_path' => 'images/cases/smile-after.jpg',
+                'before_image_path' => 'images/cases/smile-before.svg',
+                'after_image_path' => 'images/cases/smile-after.svg',
                 'case_summary' => 'Complete smile renovation correcting severe fluorosis staining and midline asymmetry.',
                 'is_published' => true,
             ]
@@ -364,8 +364,8 @@ class DatabaseSeeder extends Seeder
             ['title' => 'HydraFacial Glow & Acne Revision Session'],
             [
                 'service_id' => $s4->id,
-                'before_image_path' => 'images/cases/facial-before.jpg',
-                'after_image_path' => 'images/cases/facial-after.jpg',
+                'before_image_path' => 'images/cases/facial-before.svg',
+                'after_image_path' => 'images/cases/facial-after.svg',
                 'case_summary' => 'Reduction in active congestion and immediate skin illumination post 3-session series.',
                 'is_published' => true,
             ]

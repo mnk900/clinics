@@ -272,7 +272,7 @@
                     @if(!empty($clinicSettings['phone_landline']))
                         <p class="text-sm mb-1"><strong class="text-white">Landline:</strong> {{ $clinicSettings['phone_landline'] }}</p>
                     @endif
-                    <p class="text-sm mb-4"><strong class="text-white">Email:</strong> {{ $clinicSettings['clinic_email'] ?? 'info@maxcareclinics.pk' }}</p>
+                    <p class="text-sm mb-4"><strong class="text-white">Email:</strong> {{ $clinicSettings['clinic_email'] ?? $clinicSettings['email_primary'] ?? 'info@maxcareclinics.pk' }}</p>
                     <a href="{{ route('booking.index') }}" class="inline-block bg-red-700 hover:bg-red-800 text-white font-semibold text-xs py-2.5 px-4 rounded-lg transition">Book Consultation</a>
                 </div>
 

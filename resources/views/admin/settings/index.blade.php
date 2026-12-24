@@ -71,7 +71,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Official Email Address *</label>
-                        <input type="email" name="clinic_email" value="{{ $clinicSettings['clinic_email'] ?? 'info@maxcareclinics.pk' }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium">
+                        <input type="email" name="clinic_email" value="{{ $clinicSettings['clinic_email'] ?? $clinicSettings['email_primary'] ?? 'info@maxcareclinics.pk' }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium">
                     </div>
                 </div>
             </div>
