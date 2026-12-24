@@ -11,16 +11,15 @@
 
 @push('structured_data')
 @php
-    $procSchema = [
-        '@context' => 'https://schema.org',
-        '@type' => 'MedicalProcedure',
-        'name' => $service->title,
-        'description' => $service->short_description,
-        'url' => $service->canonical_url ?: url()->current(),
-        'provider' => ['@type' => 'MedicalClinic', 'name' => 'Maxcare Clinics', 'url' => url('/')],
-    ];
+    $treatmentGraph = \App\Services\StructuredDataService::treatmentNodes($service, $category);
+    if ($service->relationLoaded('faqs') && $service->faqs->isNotEmpty()) {
+        $faqNode = \App\Services\StructuredDataService::faqPageNode($service->faqs, $service->canonical_url ?: route('services.show', [$category->slug, $service->slug]));
+        if ($faqNode) {
+            $treatmentGraph[] = $faqNode;
+        }
+    }
 @endphp
-<script type="application/ld+json">{!! json_encode($procSchema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+<script type="application/ld+json">{!! \App\Services\StructuredDataService::encodeGraph($treatmentGraph) !!}</script>
 @endpush
 
 @section('content')

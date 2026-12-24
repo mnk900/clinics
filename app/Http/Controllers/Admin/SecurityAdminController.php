@@ -8,7 +8,9 @@ use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class SecurityAdminController extends Controller
 {
@@ -18,6 +20,34 @@ class SecurityAdminController extends Controller
         $roles = Role::orderBy('name')->get();
 
         return view('admin.security.users', compact('users', 'roles'));
+    }
+
+    public function roles()
+    {
+        $roles = Role::with('permissions')->orderBy('name')->get();
+        $permissions = Permission::orderBy('name')->get();
+
+        return view('admin.security.roles', compact('roles', 'permissions'));
+    }
+
+    public function updateRolePermissions(Request $request, Role $role)
+    {
+        if (in_array($role->name, ['Super Administrator', 'Super Admin'], true)) {
+            return back()->withErrors(['role' => 'Super Administrator retains full system governance permissions.']);
+        }
+
+        $validated = $request->validate([
+            'permissions' => 'nullable|array',
+            'permissions.*' => 'exists:permissions,name',
+        ]);
+
+        $perms = $validated['permissions'] ?? [];
+        $role->syncPermissions($perms);
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+
+        AuditLogger::record('role_permissions_updated', null, null, ['role' => $role->name, 'permission_count' => count($perms)]);
+
+        return back()->with('success', "Updated permissions for role '{$role->name}'.");
     }
 
     public function storeUser(Request $request)

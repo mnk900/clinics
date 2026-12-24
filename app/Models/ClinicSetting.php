@@ -28,6 +28,7 @@ class ClinicSetting extends Model
         'aed_to_pkr_rate',
         'sar_to_pkr_rate',
         'robots_txt',
+        'verified_same_as_urls',
     ];
 
     protected $fillable = [
@@ -86,5 +87,37 @@ class ClinicSetting extends Model
             $digits = '92' . substr($digits, 1);
         }
         return $digits ?: '923000559132';
+    }
+
+    /**
+     * Return strictly validated, admin-verified external profile URLs for Schema.org sameAs.
+     * Never invents or fabricates unverified social or directory links.
+     *
+     * @return array<int, string>
+     */
+    public static function verifiedSameAsUrls(): array
+    {
+        $raw = self::getValue('verified_same_as_urls', '');
+        if (! $raw) {
+            return [];
+        }
+
+        $candidates = preg_split('/[\r\n,]+/', $raw) ?: [];
+        $verified = [];
+
+        foreach ($candidates as $item) {
+            $url = trim($item);
+            if ($url === '' || ! filter_var($url, FILTER_VALIDATE_URL)) {
+                continue;
+            }
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            if ($scheme !== 'https' || $host === '' || in_array($host, ['localhost', '127.0.0.1', 'example.com'], true)) {
+                continue;
+            }
+            $verified[] = $url;
+        }
+
+        return array_values(array_unique($verified));
     }
 }

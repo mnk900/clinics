@@ -52,7 +52,7 @@
     <!-- Mobile Overlay -->
     <div x-show="sidebarOpen" @click="sidebarOpen = false" x-cloak class="fixed inset-0 bg-[#182B28]/55 z-40 lg:hidden"></div>
 
-    <!-- Collapsible Role-Scoped Clinical Operations Sidebar (#063833) -->
+    <!-- Collapsible 20-Item Role-Scoped Operations Sidebar (#063833) -->
     <aside :class="[
                 collapsed ? 'lg:w-20' : 'lg:w-64',
                 sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -78,7 +78,7 @@
         </div>
 
         <!-- Active Staff Identity -->
-        <div class="px-4 py-3.5 bg-white/5 border-b border-white/10 flex items-center gap-3" :class="collapsed ? 'justify-center px-2' : ''">
+        <div class="px-4 py-3 bg-white/5 border-b border-white/10 flex items-center gap-3" :class="collapsed ? 'justify-center px-2' : ''">
             <div class="w-9 h-9 rounded-full bg-[#C6A66B] text-[#182B28] font-extrabold flex items-center justify-center text-xs shrink-0">
                 {{ $initials }}
             </div>
@@ -88,13 +88,14 @@
             </div>
         </div>
 
-        <!-- Role-Specific Navigation -->
+        <!-- Role-Specific 20-Item Navigation -->
         @php
             $navClass = fn (bool $active) => $active
-                ? 'flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/15 text-white font-semibold transition'
-                : 'flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition';
+                ? 'flex items-center gap-3 px-3 py-2 rounded-xl bg-white/15 text-white font-semibold transition'
+                : 'flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition';
         @endphp
-        <nav aria-label="Admin Navigation" class="flex-1 px-2.5 py-4 space-y-1 text-xs font-medium overflow-y-auto">
+        <nav aria-label="Admin Navigation" class="flex-1 px-2.5 py-3 space-y-0.5 text-xs font-medium overflow-y-auto">
+            {{-- 1. Dashboard --}}
             @can('dashboard.view')
             <a href="{{ route('admin.dashboard') }}" title="Dashboard" class="{{ $navClass(request()->routeIs('admin.dashboard')) }}">
                 <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.dashboard') ? 'text-[#C6A66B]' : '' }}"></i>
@@ -102,6 +103,20 @@
             </a>
             @endcan
 
+            {{-- Unified Patient Enquiry CRM --}}
+            @can('crm.enquiries.view_followup')
+            <a href="{{ route('admin.enquiries.index') }}" title="Enquiry CRM" class="{{ $navClass(request()->routeIs('admin.enquiries.*')) }}">
+                <i data-lucide="inbox" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.enquiries.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Enquiry CRM</span>
+            </a>
+            @endcan
+
+            {{-- CLINICAL & PATIENT OPERATIONS --}}
+            @if($user->canAny(['appointments.view', 'international.cases.view_manage', 'quotations.draft_send', 'quotations.verify_clinical', 'patients.identity.view']))
+            <div x-show="!collapsed" class="pt-3 pb-1 px-3 text-[10px] font-bold text-white/45 uppercase tracking-wider">Clinical &amp; Patients</div>
+            @endif
+
+            {{-- 8. Local Appointments --}}
             @can('appointments.view')
             <a href="{{ route('admin.appointments.index') }}" title="Local Appointments" class="{{ $navClass(request()->routeIs('admin.appointments.*')) }}">
                 <i data-lucide="calendar" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.appointments.*') ? 'text-[#C6A66B]' : '' }}"></i>
@@ -109,81 +124,118 @@
             </a>
             @endcan
 
-            @can('appointments.blocked_slots.manage')
-            <a href="{{ route('admin.blocked-slots.index') }}" title="Schedule Lockouts" class="{{ $navClass(request()->routeIs('admin.blocked-slots.*')) }}">
-                <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.blocked-slots.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Schedule Lockouts</span>
-            </a>
-            @endcan
-
-            @can('patients.identity.view')
-            <a href="{{ route('admin.patients.index') }}" title="Patients & Records" class="{{ $navClass(request()->routeIs('admin.patients.*')) }}">
-                <i data-lucide="users" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.patients.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Patients &amp; Records</span>
-            </a>
-            @endcan
-
-            @can('crm.enquiries.view_followup')
-            <a href="{{ route('admin.enquiries.index') }}" title="Patient Enquiry CRM" class="{{ $navClass(request()->routeIs('admin.enquiries.*')) }}">
-                <i data-lucide="inbox" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.enquiries.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Patient Enquiry CRM</span>
-            </a>
-            @endcan
-
+            {{-- 9. International Patients --}}
             @can('international.cases.view_manage')
-            <a href="{{ route('admin.international.index') }}" title="International & Quotes" class="{{ $navClass(request()->routeIs('admin.international.*')) }}">
+            <a href="{{ route('admin.international.index') }}" title="International Patients" class="{{ $navClass(request()->routeIs('admin.international.*')) }}">
                 <i data-lucide="globe" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.international.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">International &amp; Quotes</span>
+                <span x-show="!collapsed" class="truncate">International Patients</span>
             </a>
             @endcan
 
-            @if($user->can('camps.manage') || $user->can('camps.registrations.view'))
-            <a href="{{ route('admin.camps.index') }}" title="Medical Camps" class="{{ $navClass(request()->routeIs('admin.camps.*')) }}">
-                <i data-lucide="tent" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.camps.*') ? 'text-[#C6A66B]' : '' }}"></i>
+            {{-- 10. Treatment Quotations --}}
+            @if($user->canAny(['international.cases.view_manage', 'quotations.draft_send', 'quotations.verify_clinical', 'quotations.approve_commercial']))
+            <a href="{{ route('admin.quotations.index') }}" title="Treatment Quotations" class="{{ $navClass(request()->routeIs('admin.quotations.*')) }}">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.quotations.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Treatment Quotations</span>
+            </a>
+            @endif
+
+            {{-- 14. Patient Records --}}
+            @can('patients.identity.view')
+            <a href="{{ route('admin.patients.index') }}" title="Patient Records" class="{{ $navClass(request()->routeIs('admin.patients.*')) }}">
+                <i data-lucide="users" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.patients.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Patient Records</span>
+            </a>
+            @endcan
+
+            {{-- MEDICAL & DENTAL CAMPS --}}
+            @if($user->canAny(['camps.manage', 'camps.registrations.view', 'qr.scan']))
+            <div x-show="!collapsed" class="pt-3 pb-1 px-3 text-[10px] font-bold text-white/45 uppercase tracking-wider">Medical Camps</div>
+            @endif
+
+            {{-- 11. Medical Camps --}}
+            @can('camps.manage')
+            <a href="{{ route('admin.camps.index') }}" title="Medical Camps" class="{{ $navClass(request()->routeIs('admin.camps.index', 'admin.camps.show', 'admin.camps.analytics')) }}">
+                <i data-lucide="tent" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.camps.index', 'admin.camps.show') ? 'text-[#C6A66B]' : '' }}"></i>
                 <span x-show="!collapsed" class="truncate">Medical Camps</span>
             </a>
+            @endcan
+
+            {{-- 12. Camp Registrations --}}
+            @if($user->canAny(['camps.manage', 'camps.registrations.view']))
+            <a href="{{ route('admin.camps.visitors') }}" title="Camp Registrations" class="{{ $navClass(request()->routeIs('admin.camps.visitors')) }}">
+                <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.camps.visitors') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Camp Registrations</span>
+            </a>
             @endif
 
+            {{-- 13. QR Scanner --}}
             @can('qr.scan')
-            <a href="{{ route('scanner.index') }}" title="QR Check-In Scanner" class="{{ $navClass(request()->routeIs('scanner.*')) }}">
+            <a href="{{ route('scanner.index') }}" title="QR Scanner" class="{{ $navClass(request()->routeIs('scanner.*')) }}">
                 <i data-lucide="qr-code" class="w-4 h-4 shrink-0 {{ request()->routeIs('scanner.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">QR Check-In Scanner</span>
+                <span x-show="!collapsed" class="truncate">QR Scanner</span>
             </a>
             @endcan
 
-            @if($user->canAny(['catalog.services.draft', 'doctors.profiles.manage', 'gallery.draft', 'cms.pages.draft', 'notifications.templates.manage', 'notifications.logs.view', 'reports.operational_aggregated', 'reports.marketing_utm_funnels']))
-            <div x-show="!collapsed" class="pt-4 pb-1 px-3 text-[10px] font-bold text-white/45 uppercase tracking-wider">Website &amp; Clinical CMS</div>
-            <div x-show="collapsed" x-cloak class="my-2 border-t border-white/10"></div>
+            {{-- WEBSITE & CLINICAL CATALOG --}}
+            @if($user->canAny(['cms.pages.draft', 'cms.pages.publish', 'catalog.categories.manage', 'catalog.services.draft', 'catalog.services.publish', 'doctors.profiles.manage', 'gallery.draft', 'gallery.publish', 'testimonials.moderate', 'content.verify_clinical']))
+            <div x-show="!collapsed" class="pt-3 pb-1 px-3 text-[10px] font-bold text-white/45 uppercase tracking-wider">Website &amp; Catalog</div>
             @endif
 
-            @if($user->canAny(['catalog.services.draft', 'catalog.services.publish', 'content.verify_clinical']))
-            <a href="{{ route('admin.services.index') }}" title="Treatments & Pricing" class="{{ $navClass(request()->routeIs('admin.services.*')) }}">
-                <i data-lucide="activity" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.services.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Treatments &amp; Pricing</span>
-            </a>
-            @endif
-
-            @can('doctors.profiles.manage')
-            <a href="{{ route('admin.doctors.index') }}" title="Doctors & Specialists" class="{{ $navClass(request()->routeIs('admin.doctors.*')) }}">
-                <i data-lucide="user-check" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.doctors.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Doctors &amp; Specialists</span>
-            </a>
-            @endcan
-
-            @if($user->canAny(['gallery.draft', 'gallery.publish', 'content.verify_clinical']))
-            <a href="{{ route('admin.gallery.index') }}" title="Transformations" class="{{ $navClass(request()->routeIs('admin.gallery.*')) }}">
-                <i data-lucide="images" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.gallery.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Transformations</span>
-            </a>
-            @endif
-
-            @if($user->canAny(['cms.pages.draft', 'cms.pages.publish', 'catalog.categories.manage', 'testimonials.moderate', 'seo.manage']))
-            <a href="{{ route('admin.cms.index') }}" title="Pages, FAQs & Reviews" class="{{ $navClass(request()->routeIs('admin.cms.*')) }}">
+            {{-- 2. Website Management --}}
+            @if($user->canAny(['cms.pages.draft', 'cms.pages.publish', 'seo.manage']))
+            <a href="{{ route('admin.cms.index') }}" title="Website Management" class="{{ $navClass(request()->routeIs('admin.cms.*')) }}">
                 <i data-lucide="file-text" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.cms.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Pages, FAQs &amp; Reviews</span>
+                <span x-show="!collapsed" class="truncate">Website Management</span>
             </a>
             @endif
 
+            {{-- 3. Specialties --}}
+            @if($user->canAny(['catalog.categories.manage', 'seo.manage']))
+            <a href="{{ route('admin.specialties.index') }}" title="Specialties" class="{{ $navClass(request()->routeIs('admin.specialties.*')) }}">
+                <i data-lucide="layers" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.specialties.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Specialties</span>
+            </a>
+            @endif
+
+            {{-- 4. Treatments --}}
+            @if($user->canAny(['catalog.services.draft', 'catalog.services.publish', 'content.verify_clinical']))
+            <a href="{{ route('admin.services.index') }}" title="Treatments" class="{{ $navClass(request()->routeIs('admin.services.*')) }}">
+                <i data-lucide="activity" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.services.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Treatments</span>
+            </a>
+            @endif
+
+            {{-- 5. Doctors --}}
+            @can('doctors.profiles.manage')
+            <a href="{{ route('admin.doctors.index') }}" title="Doctors" class="{{ $navClass(request()->routeIs('admin.doctors.*')) }}">
+                <i data-lucide="user-check" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.doctors.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Doctors</span>
+            </a>
+            @endcan
+
+            {{-- 6. Patient Transformations --}}
+            @if($user->canAny(['gallery.draft', 'gallery.publish', 'content.verify_clinical']))
+            <a href="{{ route('admin.gallery.index') }}" title="Patient Transformations" class="{{ $navClass(request()->routeIs('admin.gallery.*')) }}">
+                <i data-lucide="images" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.gallery.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Patient Transformations</span>
+            </a>
+            @endif
+
+            {{-- 7. Testimonials --}}
+            @can('testimonials.moderate')
+            <a href="{{ route('admin.testimonials.index') }}" title="Testimonials" class="{{ $navClass(request()->routeIs('admin.testimonials.*')) }}">
+                <i data-lucide="message-square-quote" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.testimonials.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Testimonials</span>
+            </a>
+            @endcan
+
+            {{-- SYSTEM, REPORTING & GOVERNANCE --}}
+            @if($user->canAny(['notifications.templates.manage', 'notifications.logs.view', 'reports.operational_aggregated', 'reports.marketing_utm_funnels', 'users.roles.manage', 'audit_logs.view', 'settings.branding_hours.manage', 'settings.system.manage']))
+            <div x-show="!collapsed" class="pt-3 pb-1 px-3 text-[10px] font-bold text-white/45 uppercase tracking-wider">Governance &amp; System</div>
+            @endif
+
+            {{-- 15. Notifications --}}
             @if($user->canAny(['notifications.templates.manage', 'notifications.logs.view']))
             <a href="{{ route('admin.notifications.index') }}" title="Notifications" class="{{ $navClass(request()->routeIs('admin.notifications.*')) }}">
                 <i data-lucide="bell" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.notifications.*') ? 'text-[#C6A66B]' : '' }}"></i>
@@ -191,38 +243,45 @@
             </a>
             @endif
 
+            {{-- 16. Reports --}}
             @if($user->canAny(['reports.operational_aggregated', 'reports.marketing_utm_funnels']))
-            <a href="{{ route('admin.reports.index') }}" title="Reporting & Analytics" class="{{ $navClass(request()->routeIs('admin.reports.*')) }}">
+            <a href="{{ route('admin.reports.index') }}" title="Reports" class="{{ $navClass(request()->routeIs('admin.reports.*')) }}">
                 <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.reports.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Reporting &amp; Analytics</span>
+                <span x-show="!collapsed" class="truncate">Reports</span>
             </a>
             @endif
 
-            @if($user->canAny(['settings.branding_hours.manage', 'settings.system.manage', 'users.roles.manage', 'audit_logs.view']))
-            <div x-show="!collapsed" class="pt-4 pb-1 px-3 text-[10px] font-bold text-white/45 uppercase tracking-wider">Governance &amp; Security</div>
-            <div x-show="collapsed" x-cloak class="my-2 border-t border-white/10"></div>
-            @endif
-
-            @if($user->canAny(['settings.branding_hours.manage', 'settings.system.manage']))
-            <a href="{{ route('admin.settings.index') }}" title="Settings & Clinic Hours" class="{{ $navClass(request()->routeIs('admin.settings.*')) }}">
-                <i data-lucide="sliders" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.settings.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Settings &amp; Clinic Hours</span>
-            </a>
-            @endif
-
+            {{-- 17. User Management --}}
             @can('users.roles.manage')
-            <a href="{{ route('admin.users.index') }}" title="Users & 10-Role RBAC" class="{{ $navClass(request()->routeIs('admin.users.*')) }}">
-                <i data-lucide="key-round" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.users.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Users &amp; 10-Role RBAC</span>
+            <a href="{{ route('admin.users.index') }}" title="User Management" class="{{ $navClass(request()->routeIs('admin.users.*')) }}">
+                <i data-lucide="user-cog" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.users.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">User Management</span>
             </a>
             @endcan
 
-            @can('audit_logs.view')
-            <a href="{{ route('admin.audit-logs.index') }}" title="Immutable Audit Logs" class="{{ $navClass(request()->routeIs('admin.audit-logs.*')) }}">
-                <i data-lucide="scroll-text" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.audit-logs.*') ? 'text-[#C6A66B]' : '' }}"></i>
-                <span x-show="!collapsed" class="truncate">Immutable Audit Logs</span>
+            {{-- 18. Roles and Permissions --}}
+            @can('users.roles.manage')
+            <a href="{{ route('admin.roles.index') }}" title="Roles and Permissions" class="{{ $navClass(request()->routeIs('admin.roles.*')) }}">
+                <i data-lucide="key-round" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.roles.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Roles &amp; Permissions</span>
             </a>
             @endcan
+
+            {{-- 19. Audit Logs --}}
+            @can('audit_logs.view')
+            <a href="{{ route('admin.audit-logs.index') }}" title="Audit Logs" class="{{ $navClass(request()->routeIs('admin.audit-logs.*')) }}">
+                <i data-lucide="scroll-text" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.audit-logs.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Audit Logs</span>
+            </a>
+            @endcan
+
+            {{-- 20. System Settings --}}
+            @if($user->canAny(['settings.branding_hours.manage', 'settings.system.manage']))
+            <a href="{{ route('admin.settings.index') }}" title="System Settings" class="{{ $navClass(request()->routeIs('admin.settings.*')) }}">
+                <i data-lucide="sliders" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.settings.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">System Settings</span>
+            </a>
+            @endif
         </nav>
 
         <!-- Sidebar Footer -->

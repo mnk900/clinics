@@ -149,9 +149,10 @@ class RolesAndPermissionsSeeder extends Seeder
                 'notifications.logs.view', 'reports.operational_aggregated', 'reports.export_anonymized',
             ],
 
+            // SCOPED STRICTLY TO ASSIGNED CAMP OPERATIONS (NO FULL CLINIC PATIENT DIRECTORY)
             'Camp Registration Staff' => [
                 'dashboard.view', 'camps.registrations.view', 'camps.register_walkin',
-                'qr.scan', 'patients.identity.view',
+                'qr.scan',
             ],
 
             // STRICTLY NO CLINICAL PHI, NO PATIENTS, NO APPOINTMENTS, NO AUDIT LOGS

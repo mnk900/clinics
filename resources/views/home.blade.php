@@ -38,8 +38,8 @@
                 <x-ui.button href="https://wa.me/{{ $waDigits }}?text={{ rawurlencode('Hello Maxcare Clinics! I would like to book a consultation.') }}" target="_blank" rel="noopener noreferrer" variant="whatsapp" size="lg" icon="message-circle">WhatsApp</x-ui.button>
             </div>
 
-            <!-- Live Quick Slot Search Bar -->
-            <form action="{{ route('booking.index') }}" method="GET" class="bg-white border border-[#E6E9E5] rounded-2xl p-4 shadow-[0_4px_20px_rgba(6,56,51,0.05)] grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <!-- Live Quick Slot Search Bar (Progressive WebMCP Form + Conventional HTML Fallback) -->
+            <form action="{{ route('booking.index') }}" method="GET" toolname="check_appointment_slots_form" tooldescription="Check live clinic appointment availability at Maxcare Clinics Rawalpindi by specialty, specialist, and preferred date." class="bg-white border border-[#E6E9E5] rounded-2xl p-4 shadow-[0_4px_20px_rgba(6,56,51,0.05)] grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                 <div>
                     <label for="home-cat" class="block text-[11px] font-semibold uppercase tracking-wider text-[#53615D] mb-1">Specialty</label>
                     <select id="home-cat" name="category" class="mc-control text-xs py-2.5">
@@ -450,18 +450,22 @@
 @endsection
 
 @push('structured_data')
-@if($faqs->isNotEmpty())
 @php
-    $faqSchema = [
-        '@context' => 'https://schema.org',
-        '@type' => 'FAQPage',
-        'mainEntity' => $faqs->map(fn ($f) => [
-            '@type' => 'Question',
-            'name' => $f->question,
-            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f->answer],
-        ])->values()->all(),
-    ];
+    $homeNodes = [];
+    foreach ($categories->take(3) as $catItem) {
+        $homeNodes[] = \App\Services\StructuredDataService::categoryServiceNode($catItem);
+    }
+    foreach ($specialists->take(6) as $docItem) {
+        $homeNodes[] = \App\Services\StructuredDataService::physicianNode($docItem);
+    }
+    if ($faqs->isNotEmpty()) {
+        $faqNode = \App\Services\StructuredDataService::faqPageNode($faqs, route('home'));
+        if ($faqNode) {
+            $homeNodes[] = $faqNode;
+        }
+    }
 @endphp
-<script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@if(! empty($homeNodes))
+<script type="application/ld+json">{!! \App\Services\StructuredDataService::encodeGraph($homeNodes) !!}</script>
 @endif
 @endpush

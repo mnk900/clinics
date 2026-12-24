@@ -8,44 +8,20 @@
     $openSummary = $clinicHoursSummary['open_summary'] ?? 'Saturday – Thursday: 10:00 AM – 10:00 PM';
     $closedSummary = $clinicHoursSummary['closed_summary'] ?? 'Friday: Closed';
 
-    $openDaysSchema = ($clinicHoursSummary['rows'] ?? collect())
-        ->where('is_closed', false)
-        ->map(fn ($r) => $r->dayName())
-        ->values()
-        ->all();
-    $firstOpenRow = ($clinicHoursSummary['rows'] ?? collect())->where('is_closed', false)->first();
+    $resolvedTitle = trim($__env->yieldContent('title', 'Maxcare Clinics | Dental, Aesthetics & Hair Restoration Rawalpindi'));
+    $resolvedDesc = trim($__env->yieldContent('meta_description', 'Maxcare Clinics Rawalpindi — Care Comes First, Confidence Follows. Dental Care, Aesthetics & Dermatology, Hair Restoration, Medical Camps, and MAXCARE INTERNATIONAL.'));
+    $resolvedCanonical = trim($__env->yieldContent('canonical_url', url()->current()));
 
-    $clinicSchema = [
-        '@context' => 'https://schema.org',
-        '@type' => 'MedicalClinic',
-        'name' => 'Maxcare Clinics',
-        'url' => url('/'),
-        'logo' => asset($siteLogo),
-        'image' => asset($siteLogo),
-        'telephone' => $clinicPhone,
-        'email' => $clinicEmail,
-        'slogan' => $siteTagline,
-        'description' => 'Premier dental, oral & maxillofacial surgery, aesthetic, and clinical healthcare centre in Rawalpindi serving local and MAXCARE INTERNATIONAL patients.',
-        'address' => [
-            '@type' => 'PostalAddress',
-            'streetAddress' => $clinicAddress,
-            'addressLocality' => 'Rawalpindi',
-            'addressRegion' => 'Punjab',
-            'postalCode' => '46000',
-            'addressCountry' => 'PK',
-        ],
-        'geo' => [
-            '@type' => 'GeoCoordinates',
-            'latitude' => 33.6331,
-            'longitude' => 73.0664,
-        ],
-        'openingHoursSpecification' => [
-            '@type' => 'OpeningHoursSpecification',
-            'dayOfWeek' => ! empty($openDaysSchema) ? $openDaysSchema : ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
-            'opens' => $firstOpenRow ? substr((string) $firstOpenRow->open_time, 0, 5) : '10:00',
-            'closes' => $firstOpenRow ? substr((string) $firstOpenRow->close_time, 0, 5) : '22:00',
-        ],
-    ];
+    $baseSchemaGraph = \App\Services\StructuredDataService::buildGraph(
+        $resolvedTitle,
+        $resolvedDesc,
+        $resolvedCanonical
+    );
+
+    $currentPathTrimmed = trim(request()->path(), '/');
+    $markdownAlternateUrl = $currentPathTrimmed === ''
+        ? url('/index.md')
+        : url('/' . $currentPathTrimmed . '.md');
 @endphp
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -57,6 +33,8 @@
     <title>@yield('title', 'Maxcare Clinics | Dental, Aesthetics & Hair Restoration Rawalpindi')</title>
     <meta name="description" content="@yield('meta_description', 'Maxcare Clinics Rawalpindi — Care Comes First, Confidence Follows. Dental Care, Aesthetics & Dermatology, Hair Restoration, Medical Camps, and MAXCARE INTERNATIONAL.')">
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
+    <link rel="alternate" type="text/markdown" href="{{ $markdownAlternateUrl }}" title="Markdown representation">
+    <link rel="describedby" type="text/plain" href="{{ route('ai.llms') }}" title="LLMs.txt Clinic Summary">
     <link rel="icon" type="image/png" href="{{ asset($siteLogo) }}">
 
     <!-- OpenGraph & Twitter Cards -->
@@ -103,8 +81,8 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
 
-    <!-- Safely Encoded MedicalClinic JSON-LD Schema -->
-    <script type="application/ld+json">{!! json_encode($clinicSchema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    <!-- Unified Schema.org JSON-LD Graph (Organization, MedicalClinic/LocalBusiness, WebSite, WebPage, BreadcrumbList) -->
+    <script type="application/ld+json">{!! \App\Services\StructuredDataService::encode($baseSchemaGraph) !!}</script>
     @stack('structured_data')
 </head>
 <body class="mc-theme bg-white text-[#53615D] font-sans antialiased flex flex-col min-h-screen">
@@ -227,11 +205,14 @@
             <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-white/60 gap-4">
                 <p>&copy; {{ date('Y') }} Maxcare Clinics. All rights reserved.</p>
                 <div class="flex flex-wrap gap-5">
+                    <a href="{{ route('about.index') }}" class="hover:text-white transition">About Us</a>
+                    <a href="{{ route('contact.index') }}" class="hover:text-white transition">Contact Us</a>
                     <a href="{{ route('legal.privacy') }}" class="hover:text-white transition">Privacy Policy</a>
                     <a href="{{ route('legal.terms-conditions') }}" class="hover:text-white transition">Terms &amp; Conditions</a>
                     <a href="{{ route('legal.disclaimer') }}" class="hover:text-white transition">Medical Disclaimer</a>
                     <a href="{{ route('seo.sitemap') }}" class="hover:text-white transition">Sitemap</a>
                     <a href="{{ route('seo.robots') }}" class="hover:text-white transition">Robots.txt</a>
+                    <a href="{{ route('ai.llms') }}" class="hover:text-white transition">llms.txt</a>
                 </div>
             </div>
         </div>
@@ -240,6 +221,7 @@
     <script>
         if (window.lucide) { lucide.createIcons(); }
     </script>
+    <script defer src="{{ asset('js/maxcare-webmcp.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

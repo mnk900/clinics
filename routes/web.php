@@ -35,6 +35,12 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+// Public Markdown Alternates (registered before slug model bindings so /{slug}.md never hits 404)
+Route::get('/index.md', [SeoAndAiController::class, 'markdown'])->defaults('path', 'index')->name('ai.markdown.home');
+Route::get('/{path}.md', [SeoAndAiController::class, 'markdown'])
+    ->where('path', '[A-Za-z0-9\-/]+')
+    ->name('ai.markdown');
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [PageController::class, 'about'])->name('about.index');
 
@@ -103,6 +109,7 @@ Route::get('/sitemap.xml', [SeoAndAiController::class, 'sitemap'])->name('seo.si
 Route::get('/robots.txt', [SeoAndAiController::class, 'robots'])->name('seo.robots');
 Route::get('/llms.txt', [SeoAndAiController::class, 'llmsTxt'])->name('ai.llms');
 Route::get('/llms-full.txt', [SeoAndAiController::class, 'llmsFullTxt'])->name('ai.llms-full');
+Route::get('/.well-known/mcp/server-card.json', [SeoAndAiController::class, 'mcpServerCard'])->name('ai.mcp-server-card');
 
 // UI/UX Redesign Interactive Mockups & Design System Showcase (Live DB-Connected Preview)
 Route::prefix('design-preview')->name('design-preview.')->group(function () {
@@ -175,10 +182,12 @@ Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix
     Route::post('/patients/merge', [PatientAdminController::class, 'merge'])
         ->middleware('permission:patients.merge_duplicates')->name('patients.merge');
 
-    // Patient Enquiry CRM
+    // Patient Enquiry CRM (Unified Enquiry Management)
     Route::middleware('permission:crm.enquiries.view_followup')->group(function () {
         Route::get('/enquiries', [EnquiryAdminController::class, 'index'])->name('enquiries.index');
+        Route::get('/enquiries/{inquiry}', [EnquiryAdminController::class, 'show'])->name('enquiries.show');
         Route::post('/enquiries/{inquiry}/followups', [EnquiryAdminController::class, 'addFollowup'])->name('enquiries.followups');
+        Route::post('/enquiries/{inquiry}/status', [EnquiryAdminController::class, 'updateStatus'])->name('enquiries.status');
     });
     Route::post('/enquiries/{inquiry}/assign', [EnquiryAdminController::class, 'assign'])
         ->middleware('permission:crm.enquiries.assign')->name('enquiries.assign');
@@ -200,6 +209,9 @@ Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix
         Route::post('/international/{internationalCase}/appointments', [InternationalAdminController::class, 'scheduleAppointment'])->name('international.appointments.store');
         Route::delete('/international/documents/{document}/purge', [InternationalAdminController::class, 'purgeDocument'])->name('international.documents.purge');
     });
+    Route::get('/quotations', [InternationalAdminController::class, 'quotationsIndex'])
+        ->middleware('permission:international.cases.view_manage|quotations.draft_send|quotations.verify_clinical|quotations.approve_commercial')
+        ->name('quotations.index');
     Route::post('/international/{internationalCase}/quotations', [InternationalAdminController::class, 'storeQuotation'])
         ->middleware('permission:quotations.draft_send')->name('quotations.store');
     Route::get('/quotations/{quotation}/pdf', [InternationalAdminController::class, 'downloadQuotationPdf'])
@@ -273,6 +285,14 @@ Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix
     Route::post('/gallery/{beforeAfterCase}/verify', [GalleryAdminController::class, 'verifyAndPublish'])
         ->middleware('permission:content.verify_clinical')->name('gallery.verify');
 
+    // Dedicated Specialties & Testimonials Management Routes
+    Route::get('/specialties', [CmsAdminController::class, 'specialties'])
+        ->middleware('permission:catalog.categories.manage|cms.pages.draft|seo.manage')
+        ->name('specialties.index');
+    Route::get('/testimonials', [CmsAdminController::class, 'testimonials'])
+        ->middleware('permission:testimonials.moderate|cms.pages.draft')
+        ->name('testimonials.index');
+
     // CMS Pages, Categories, Testimonials & FAQs
     Route::middleware('permission:cms.pages.draft|cms.pages.publish|catalog.categories.manage|testimonials.moderate|seo.manage')->group(function () {
         Route::get('/cms', [CmsAdminController::class, 'index'])->name('cms.index');
@@ -298,11 +318,13 @@ Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix
     Route::get('/reports/export-anonymized', [ReportAdminController::class, 'exportAnonymized'])
         ->middleware('permission:reports.export_anonymized')->name('reports.export');
 
-    // Security, Users/Roles & Immutable Audit Logs
+    // Security, Users/Roles, Permission Matrix & Immutable Audit Logs
     Route::middleware('permission:users.roles.manage')->group(function () {
         Route::get('/users', [SecurityAdminController::class, 'users'])->name('users.index');
         Route::post('/users', [SecurityAdminController::class, 'storeUser'])->name('users.store');
         Route::post('/users/{user}/role', [SecurityAdminController::class, 'updateUserRole'])->name('users.role');
+        Route::get('/roles', [SecurityAdminController::class, 'roles'])->name('roles.index');
+        Route::post('/roles/{role}/permissions', [SecurityAdminController::class, 'updateRolePermissions'])->name('roles.permissions');
     });
     Route::get('/audit-logs', [SecurityAdminController::class, 'auditLogs'])
         ->middleware('permission:audit_logs.view')->name('audit-logs.index');

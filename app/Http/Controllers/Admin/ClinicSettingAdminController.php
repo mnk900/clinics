@@ -42,6 +42,27 @@ class ClinicSettingAdminController extends Controller
             'gbp_to_pkr_rate' => 'nullable|numeric|min:1',
             'aed_to_pkr_rate' => 'nullable|numeric|min:1',
             'robots_txt' => 'nullable|string|max:4000',
+            'verified_same_as_urls' => [
+                'nullable',
+                'string',
+                'max:3000',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null || trim((string) $value) === '') {
+                        return;
+                    }
+                    $lines = preg_split('/[\r\n,]+/', (string) $value) ?: [];
+                    foreach ($lines as $line) {
+                        $url = trim($line);
+                        if ($url === '') {
+                            continue;
+                        }
+                        if (! filter_var($url, FILTER_VALIDATE_URL) || ! str_starts_with(strtolower($url), 'https://')) {
+                            $fail("Each verified external profile URL must be a valid HTTPS URL (invalid: {$url}).");
+                            return;
+                        }
+                    }
+                },
+            ],
         ]);
 
         $userId = $request->user()->id;

@@ -3,6 +3,17 @@
 @section('title', 'International Patient FAQs | MAXCARE INTERNATIONAL')
 @section('meta_description', 'Answers to common questions about remote consultations, medical record security, multi-currency preliminary quotations, and visiting Rawalpindi.')
 
+@push('structured_data')
+@if($faqs->isNotEmpty())
+@php
+    $intlFaqNode = \App\Services\StructuredDataService::faqPageNode($faqs, route('international.faqs'));
+@endphp
+@if($intlFaqNode)
+<script type="application/ld+json">{!! \App\Services\StructuredDataService::encodeGraph([$intlFaqNode]) !!}</script>
+@endif
+@endif
+@endpush
+
 @section('content')
 <x-international.subnav />
 

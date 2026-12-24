@@ -1,7 +1,17 @@
 <?php
 
 use App\Http\Controllers\Api\PublicCatalogApiController;
+use App\Http\Controllers\Api\PublicMcpController;
 use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Public Read-Only MCP Streamable HTTP Endpoint (JSON-RPC 2.0 — Zero PHI)
+|--------------------------------------------------------------------------
+*/
+Route::post('/mcp', [PublicMcpController::class, 'handle'])
+    ->middleware('throttle:60,1')
+    ->name('api.mcp');
 
 /*
 |--------------------------------------------------------------------------

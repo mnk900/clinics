@@ -245,6 +245,24 @@ class InternationalAdminController extends Controller
         return back()->with('success', 'Medical document permanently purged from encrypted private storage.');
     }
 
+    public function quotationsIndex(Request $request)
+    {
+        $query = Quotation::with(['internationalCase.patient', 'clinicalVerifier', 'approver']);
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        if ($search = trim((string) $request->input('search', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('quote_no', 'like', "%{$search}%")
+                    ->orWhereHas('internationalCase', fn ($c) => $c->where('case_no', 'like', "%{$search}%"));
+            });
+        }
+
+        $quotations = $query->latest()->paginate(20)->withQueryString();
+
+        return view('admin.international.quotations', compact('quotations'));
+    }
+
     public function storeQuotation(Request $request, InternationalCase $internationalCase)
     {
         $validated = $request->validate([

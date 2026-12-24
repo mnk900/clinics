@@ -72,7 +72,11 @@
                 <x-ui.input type="number" step="0.01" name="aed_to_pkr_rate" label="AED → PKR Rate" :value="$settings['aed_to_pkr_rate'] ?? '75.70'" />
             </div>
 
-            <div class="pt-4 border-t border-[#E6E9E5]">
+            <div class="pt-4 border-t border-[#E6E9E5] space-y-4">
+                <div>
+                    <x-ui.textarea name="verified_same_as_urls" label="Verified External Profile URLs (Schema.org sameAs — one HTTPS URL per line)" :rows="4" placeholder="https://www.instagram.com/your-verified-handle&#10;https://www.facebook.com/your-verified-page&#10;https://www.linkedin.com/company/your-verified-company" class="font-mono text-xs">{{ $settings['verified_same_as_urls'] ?? '' }}</x-ui.textarea>
+                    <p class="text-[11px] text-[#53615D] mt-1">Only enter officially verified MAXCARE Clinics external profiles (Google Business Profile, Instagram, Facebook, LinkedIn, YouTube). Never enter unverified or placeholder URLs.</p>
+                </div>
                 <x-ui.textarea name="robots_txt" label="Editable Robots.txt Policy (Synced with /robots.txt)" :rows="5" class="font-mono text-xs">{{ $settings['robots_txt'] ?? "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /scanner\nDisallow: /login\nDisallow: /design-preview\n\nSitemap: " . route('seo.sitemap') }}</x-ui.textarea>
             </div>
 

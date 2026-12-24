@@ -9,6 +9,10 @@
     @section('og_image', asset($category->og_image_path))
 @endif
 
+@push('structured_data')
+<script type="application/ld+json">{!! \App\Services\StructuredDataService::encodeGraph([\App\Services\StructuredDataService::categoryServiceNode($category)]) !!}</script>
+@endpush
+
 @section('content')
 <section class="bg-[#F7F5F0] border-b border-[#E6E9E5] py-14 lg:py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">

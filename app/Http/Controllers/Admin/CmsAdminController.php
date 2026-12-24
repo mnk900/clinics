@@ -26,6 +26,21 @@ class CmsAdminController extends Controller
         return view('admin.cms.index', compact('pages', 'categories', 'services', 'testimonials', 'faqs'));
     }
 
+    public function specialties()
+    {
+        $categories = ServiceCategory::withCount('services')->orderBy('display_order')->get();
+
+        return view('admin.cms.specialties', compact('categories'));
+    }
+
+    public function testimonials()
+    {
+        $testimonials = Testimonial::with('service:id,title')->latest()->paginate(20);
+        $services = Service::orderBy('title')->get(['id', 'title']);
+
+        return view('admin.cms.testimonials', compact('testimonials', 'services'));
+    }
+
     public function updatePage(Request $request, CmsPage $cmsPage)
     {
         $validated = $request->validate([

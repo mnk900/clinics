@@ -94,7 +94,7 @@ class PublicCatalogApiController extends Controller
     public function doctors()
     {
         $items = Specialist::with('services:id,title,slug')
-            ->where('is_active', true)
+            ->publicVisible()
             ->orderBy('display_order')
             ->get()
             ->map(fn (Specialist $d) => [

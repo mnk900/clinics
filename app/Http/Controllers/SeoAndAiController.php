@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Api\PublicMcpController;
 use App\Models\Branch;
 use App\Models\Camp;
 use App\Models\ClinicHour;
@@ -11,6 +12,7 @@ use App\Models\Faq;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Specialist;
+use App\Services\PublicMarkdownService;
 
 class SeoAndAiController extends Controller
 {
@@ -126,6 +128,9 @@ class SeoAndAiController extends Controller
             '- Mobile / WhatsApp: ' . $phone,
             '- Email: ' . $email,
             '- Public Machine-Readable API: ' . url('/api/v1/public/clinic-profile'),
+            '- Markdown Content Negotiation: Send `Accept: text/markdown` to any public URL or append `.md` (e.g., ' . url('/index.md') . ', ' . url('/specialties.md') . ', ' . url('/doctors.md') . ')',
+            '- Public MCP Streamable HTTP Endpoint (Read-Only, Zero PHI): ' . url('/api/mcp'),
+            '- MCP Server Card: ' . url('/.well-known/mcp/server-card.json'),
             '',
             '## Key Pages',
             '- [About MAXCARE](' . route('about.index') . ')',
@@ -172,5 +177,77 @@ class SeoAndAiController extends Controller
         }
 
         return response(implode("\n", $lines) . "\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+    }
+
+    /**
+     * Explicit Public Markdown Representation (/{path}.md).
+     */
+    public function markdown(string $path = 'index')
+    {
+        $content = PublicMarkdownService::renderForPath($path);
+        if ($content === null) {
+            abort(404);
+        }
+
+        $clean = trim($path, '/');
+        $canonicalUrl = ($clean === '' || $clean === 'index') ? url('/') : url('/' . $clean);
+
+        return response($content, 200, [
+            'Content-Type' => 'text/markdown; charset=utf-8',
+            'Vary' => 'Accept',
+            'Link' => implode(', ', [
+                '<' . $canonicalUrl . '>; rel="canonical"; type="text/html"',
+                '<' . url('/llms.txt') . '>; rel="describedby"; type="text/plain"',
+                '<' . url('/.well-known/mcp/server-card.json') . '>; rel="service-desc"; type="application/json"',
+            ]),
+        ]);
+    }
+
+    /**
+     * MCP Server Card (/.well-known/mcp/server-card.json) aligned with SEP-2127 & SEP-1649.
+     * Points to the real, read-only, zero-PHI MCP Streamable HTTP endpoint at POST /api/mcp.
+     */
+    public function mcpServerCard()
+    {
+        $mcpEndpoint = url('/api/mcp');
+
+        $card = [
+            '$schema' => 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+            'name' => PublicMcpController::SERVER_NAME,
+            'version' => PublicMcpController::SERVER_VERSION,
+            'title' => 'Maxcare Clinics Public Information MCP Server',
+            'description' => 'Read-only public Model Context Protocol (MCP) server for Maxcare Clinics Rawalpindi. Provides verified clinic profile, operating hours, published treatments, specialists, live slot availability, medical camps, and FAQs. Exposes strictly zero patient data (PHI).',
+            'websiteUrl' => url('/'),
+            'protocolVersion' => PublicMcpController::SUPPORTED_PROTOCOL_VERSIONS[0],
+            'endpoint' => $mcpEndpoint,
+            'transport' => 'streamable-http',
+            'capabilities' => [
+                'tools' => true,
+                'resources' => true,
+                'prompts' => false,
+            ],
+            'authentication' => [
+                'type' => 'none',
+                'required' => false,
+                'note' => 'Public read-only clinical directory; no patient records or administrative endpoints are exposed.',
+            ],
+            'remotes' => [
+                [
+                    'type' => 'streamable-http',
+                    'url' => $mcpEndpoint,
+                    'supportedProtocolVersions' => PublicMcpController::SUPPORTED_PROTOCOL_VERSIONS,
+                ],
+            ],
+            '_meta' => [
+                'pk.maxcareclinics/llms_txt' => url('/llms.txt'),
+                'pk.maxcareclinics/llms_full_txt' => url('/llms-full.txt'),
+                'pk.maxcareclinics/privacy_policy' => route('legal.privacy'),
+            ],
+        ];
+
+        return response()->json($card, 200, [
+            'Content-Type' => 'application/json; charset=utf-8',
+            'Cache-Control' => 'public, max-age=300',
+        ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     }
 }

@@ -8,19 +8,7 @@
 @section('og_image', asset($specialist->avatar_path ?? 'images/doctors/dr-farhan.svg'))
 
 @push('structured_data')
-@php
-    $docSchema = [
-        '@context' => 'https://schema.org',
-        '@type' => 'Physician',
-        'name' => $specialist->name,
-        'jobTitle' => $specialist->title,
-        'description' => $specialist->bio,
-        'image' => asset($specialist->avatar_path ?? 'images/doctors/dr-farhan.svg'),
-        'url' => $specialist->canonical_url ?: url()->current(),
-        'worksFor' => ['@type' => 'MedicalClinic', 'name' => 'Maxcare Clinics', 'url' => url('/')],
-    ];
-@endphp
-<script type="application/ld+json">{!! json_encode($docSchema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+<script type="application/ld+json">{!! \App\Services\StructuredDataService::encodeGraph([\App\Services\StructuredDataService::physicianNode($specialist)]) !!}</script>
 @endpush
 
 @section('content')
