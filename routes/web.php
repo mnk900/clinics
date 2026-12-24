@@ -70,12 +70,22 @@ Route::post('/api/booking/store', [BookingController::class, 'store'])->middlewa
 // Patient Enquiry Intake
 Route::post('/inquiry/store', [InquiryController::class, 'store'])->middleware('throttle:6,1')->name('inquiry.store');
 
-// MAXCARE INTERNATIONAL Portal & Tokenized Quotations
+// MAXCARE INTERNATIONAL Integrated Portal (8 Public Pages + Tokenized Quotations & Record Upload)
 Route::prefix('international')->name('international.')->group(function () {
     Route::get('/', [InternationalController::class, 'index'])->name('index');
+    Route::get('/treatments', [InternationalController::class, 'treatments'])->name('treatments');
+    Route::get('/how-it-works', [InternationalController::class, 'howItWorks'])->name('how-it-works');
     Route::get('/enquire', [InternationalController::class, 'createEnquiry'])->name('enquire');
-    Route::post('/enquire', [InternationalController::class, 'storeEnquiry'])->middleware('throttle:5,1')->name('enquire.store');
+    Route::post('/enquire', [InternationalController::class, 'storeEnquiry'])->middleware('throttle:6,1')->name('enquire.store');
+    Route::get('/confirmation/{caseNo}', [InternationalController::class, 'confirmation'])->middleware('signed')->name('confirmation');
+    Route::post('/records/{caseNo}', [InternationalController::class, 'uploadAdditionalRecords'])->middleware(['signed', 'throttle:10,1'])->name('records.upload');
+    Route::get('/consultation', [InternationalController::class, 'consultation'])->name('consultation');
+    Route::post('/consultation', [InternationalController::class, 'storeConsultation'])->middleware('throttle:6,1')->name('consultation.store');
+    Route::get('/travel-accommodation', [InternationalController::class, 'travel'])->name('travel');
+    Route::get('/faqs', [InternationalController::class, 'faqs'])->name('faqs');
+    Route::get('/contact', [InternationalController::class, 'contact'])->name('contact');
     Route::get('/quote/{token}', [InternationalController::class, 'showQuotation'])->middleware('throttle:30,1')->name('quote.show');
+    Route::get('/quote/{token}/pdf', [InternationalController::class, 'downloadQuotationPdf'])->middleware('throttle:30,1')->name('quote.pdf');
     Route::post('/quote/{token}/respond', [InternationalController::class, 'respondQuotation'])->middleware('throttle:10,1')->name('quote.respond');
 });
 
@@ -169,14 +179,27 @@ Route::middleware(['auth', 'active_staff', 'permission:dashboard.view'])->prefix
     Route::post('/enquiries/{inquiry}/assign', [EnquiryAdminController::class, 'assign'])
         ->middleware('permission:crm.enquiries.assign')->name('enquiries.assign');
 
-    // MAXCARE INTERNATIONAL Cases & Quotations (Dual Control)
+    // MAXCARE INTERNATIONAL Cases, Statuses, Clinician Review, Appointments, Quotations, Travel CMS & Export
     Route::middleware('permission:international.cases.view_manage')->group(function () {
         Route::get('/international', [InternationalAdminController::class, 'index'])->name('international.index');
+        Route::get('/international/export', [InternationalAdminController::class, 'exportCsv'])
+            ->middleware('permission:appointments.export_pii|reports.export_anonymized')->name('international.export');
+        Route::get('/international/travel', [InternationalAdminController::class, 'travelIndex'])->name('international.travel.index');
+        Route::post('/international/travel', [InternationalAdminController::class, 'travelStore'])->name('international.travel.store');
+        Route::post('/international/travel/{resource}/verify-partner', [InternationalAdminController::class, 'verifyPartner'])
+            ->middleware('permission:content.verify_clinical|settings.system.manage')->name('international.travel.verify');
+        Route::delete('/international/travel/{resource}', [InternationalAdminController::class, 'travelDestroy'])->name('international.travel.destroy');
         Route::get('/international/{internationalCase}', [InternationalAdminController::class, 'show'])->name('international.show');
         Route::patch('/international/{internationalCase}', [InternationalAdminController::class, 'updateCase'])->name('international.update');
+        Route::post('/international/{internationalCase}/notes', [InternationalAdminController::class, 'storeNote'])->name('international.notes.store');
+        Route::post('/international/{internationalCase}/clinician-review', [InternationalAdminController::class, 'submitClinicianReview'])->name('international.clinician-review');
+        Route::post('/international/{internationalCase}/appointments', [InternationalAdminController::class, 'scheduleAppointment'])->name('international.appointments.store');
+        Route::delete('/international/documents/{document}/purge', [InternationalAdminController::class, 'purgeDocument'])->name('international.documents.purge');
     });
     Route::post('/international/{internationalCase}/quotations', [InternationalAdminController::class, 'storeQuotation'])
         ->middleware('permission:quotations.draft_send')->name('quotations.store');
+    Route::get('/quotations/{quotation}/pdf', [InternationalAdminController::class, 'downloadQuotationPdf'])
+        ->middleware('permission:international.cases.view_manage')->name('quotations.pdf');
     Route::post('/quotations/{quotation}/verify-clinical', [InternationalAdminController::class, 'verifyQuotation'])
         ->middleware('permission:quotations.verify_clinical')->name('quotations.verify');
     Route::post('/quotations/{quotation}/approve-send', [InternationalAdminController::class, 'approveAndSendQuotation'])

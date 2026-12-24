@@ -82,7 +82,7 @@ class QuotationService
                 $quotation->items()->create($pi);
             }
 
-            $case->update(['status' => 'quotation_draft', 'updated_by' => $preparer->id]);
+            $case->recordStatusChange('clinical_review_pending', $preparer->id, "Preliminary quotation {$quotation->quote_no} drafted; awaiting clinical review.");
             AuditLogger::record('quotation_created', $quotation, null, ['quote_no' => $quotation->quote_no, 'total' => $total, 'currency' => $currency], $preparer->id);
 
             return ['quotation' => $quotation, 'raw_token' => $rawToken];
@@ -123,7 +123,7 @@ class QuotationService
         ]);
 
         $case = $quotation->internationalCase;
-        $case->update(['status' => 'quotation_sent', 'updated_by' => $approver->id]);
+        $case->recordStatusChange('proposal_sent', $approver->id, "Preliminary quotation {$quotation->quote_no} approved and issued.");
 
         $quoteUrl = route('international.quote.show', $rawToken);
         $patient = $case->patient;
@@ -162,7 +162,7 @@ class QuotationService
         ]);
 
         if ($decision === 'accepted') {
-            $quotation->internationalCase->update(['status' => 'accepted']);
+            $quotation->internationalCase->recordStatusChange('consultation_requested', null, "Patient accepted preliminary quotation {$quotation->quote_no}.");
         }
 
         AuditLogger::record('quotation_patient_response', $quotation, null, ['decision' => $decision]);

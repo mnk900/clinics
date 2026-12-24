@@ -15,7 +15,8 @@ class Appointment extends Model
         'international_case_id', 'rescheduled_from_id', 'patient_consent_id',
         'patient_name', 'patient_phone', 'patient_email',
         'appointment_date', 'appointment_time_slot', 'start_time', 'end_time',
-        'duration_minutes', 'visit_type', 'booking_source',
+        'duration_minutes', 'visit_type', 'appointment_type', 'visitor_timezone',
+        'meeting_link_enc', 'booking_source',
         'patient_notes', 'patient_notes_enc', 'internal_notes_enc',
         'status', 'cancellation_reason', 'confirmed_at', 'confirmed_by',
         'created_by', 'updated_by',
@@ -24,6 +25,7 @@ class Appointment extends Model
     protected $casts = [
         'patient_notes_enc' => 'encrypted',
         'internal_notes_enc' => 'encrypted',
+        'meeting_link_enc' => 'encrypted',
         'confirmed_at' => 'datetime',
         'duration_minutes' => 'integer',
     ];

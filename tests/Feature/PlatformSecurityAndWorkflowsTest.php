@@ -212,10 +212,11 @@ class PlatformSecurityAndWorkflowsTest extends TestCase
             'phone' => '+44 7700 900123',
             'origin_country_code' => 'GB',
             'preferred_currency' => 'GBP',
+            'consultation_preference' => 'video_consultation',
             'clinical_summary' => 'Seeking 2 dental implants during April visit.',
             'needs_airport_pickup' => 1,
             'consent_accepted' => 1,
-        ])->assertRedirect(route('international.enquire'));
+        ])->assertRedirect();
 
         $case = InternationalCase::firstOrFail();
         $quoteService = app(QuotationService::class);
@@ -244,7 +245,7 @@ class PlatformSecurityAndWorkflowsTest extends TestCase
             ])->assertRedirect();
 
             $this->assertSame('accepted', $quotation->fresh()->status);
-            $this->assertSame('accepted', $case->fresh()->status);
+            $this->assertSame('consultation_requested', $case->fresh()->status);
             throw $e;
         }
     }

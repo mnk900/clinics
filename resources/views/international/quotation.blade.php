@@ -19,7 +19,10 @@
                 <div class="text-left sm:text-right space-y-1.5">
                     <x-ui.badge variant="teal">{{ strtoupper(str_replace('_', ' ', $quotation->status)) }}</x-ui.badge>
                     <div class="text-xs text-[#53615D]">Valid Until: <strong class="text-[#182B28]">{{ $quotation->valid_until?->format('M d, Y') }}</strong></div>
-                    <button type="button" onclick="window.print()" class="text-xs font-bold text-[#063833] hover:underline print:hidden">Print / Save as PDF</button>
+                    <div class="flex sm:justify-end gap-3 print:hidden">
+                        <a href="{{ route('international.quote.pdf', $token) }}" class="text-xs font-bold text-[#063833] hover:underline">Download PDF</a>
+                        <button type="button" onclick="window.print()" class="text-xs font-semibold text-[#53615D] hover:underline">Print</button>
+                    </div>
                 </div>
             </div>
 

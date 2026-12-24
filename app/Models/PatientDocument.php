@@ -12,13 +12,16 @@ class PatientDocument extends Model
     protected $fillable = [
         'patient_id', 'attachable_type', 'attachable_id', 'category',
         'disk', 'storage_path', 'original_filename_enc', 'mime_type',
-        'size_bytes', 'sha256_checksum', 'uploaded_by', 'visible_to_patient',
+        'size_bytes', 'sha256_checksum', 'is_encrypted', 'malware_scan_status',
+        'retention_until', 'uploaded_by', 'visible_to_patient',
     ];
 
     protected $casts = [
         'original_filename_enc' => 'encrypted',
         'visible_to_patient' => 'boolean',
+        'is_encrypted' => 'boolean',
         'size_bytes' => 'integer',
+        'retention_until' => 'datetime',
     ];
 
     public function patient()
