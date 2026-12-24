@@ -35,12 +35,18 @@ class SeoRedirect extends Model
         return $clean === '' ? '/' : strtolower($clean);
     }
 
+    private static ?array $memoryMap = null;
+
     /**
      * @return array<string, array{id: int, target_url: string, status_code: int}>
      */
     public static function activeMap(): array
     {
-        return Cache::remember(self::CACHE_KEY, 300, function () {
+        if (self::$memoryMap !== null) {
+            return self::$memoryMap;
+        }
+
+        return self::$memoryMap = Cache::remember(self::CACHE_KEY, 300, function () {
             return self::where('is_active', true)
                 ->get(['id', 'source_path', 'target_url', 'status_code'])
                 ->keyBy(fn (self $r) => self::normalizePath($r->source_path))
@@ -55,6 +61,7 @@ class SeoRedirect extends Model
 
     public static function flushCache(): void
     {
+        self::$memoryMap = null;
         Cache::forget(self::CACHE_KEY);
     }
 }

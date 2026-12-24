@@ -44,9 +44,15 @@ class ClinicSetting extends Model
         'is_public' => 'boolean',
     ];
 
+    private static ?array $memoryCache = null;
+
     public static function allCached(): array
     {
-        return Cache::remember('clinic_settings_all', 600, function () {
+        if (self::$memoryCache !== null) {
+            return self::$memoryCache;
+        }
+
+        return self::$memoryCache = Cache::remember('clinic_settings_all', 600, function () {
             return self::query()->pluck('value', 'key')->toArray();
         });
     }
@@ -73,6 +79,7 @@ class ClinicSetting extends Model
 
     public static function flushCache(?string $key = null): void
     {
+        self::$memoryCache = null;
         Cache::forget('clinic_settings_all');
         if ($key) {
             Cache::forget('clinic_setting_' . $key);

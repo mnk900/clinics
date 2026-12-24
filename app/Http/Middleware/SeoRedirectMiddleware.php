@@ -27,9 +27,6 @@ class SeoRedirectMiddleware
         }
 
         try {
-            if (! Schema::hasTable('seo_redirects')) {
-                return $next($request);
-            }
             $map = SeoRedirect::activeMap();
         } catch (\Throwable) {
             return $next($request);

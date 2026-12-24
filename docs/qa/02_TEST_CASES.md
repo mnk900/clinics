@@ -1,0 +1,36 @@
+# 02 — MAXCARE CLINICS Test Cases & Execution Matrix
+
+**Execution Run:** December 24, 2026 | **Result:** **44/44 Automated Tests Passed (813 Assertions)** + **28 Live Routes & 46 Internal Links Verified (0 Failures)**
+
+| Test ID | Domain | Scenario | Expected Result | Evidence / Test Suite | Status |
+|---|---|---|---|---|---|
+| **TC-PUB-01** | Public Website | All 17+ public pages & 46 unique internal links load | HTTP 200, zero 404/500 errors | `PublicRedesignAndGovernanceTest`, live 28-route crawl | **PASS** |
+| **TC-PUB-02** | Public Website | Pricing display governance (4 modes) | Never displays `PKR 0`; consultation-required & not-disclosed hide numbers | `PublicRedesignAndGovernanceTest`, `PlatformSecurityAndWorkflowsTest` | **PASS** |
+| **TC-PUB-03** | Public Website | Unverified treatments, doctors & transformations | Draft/unverified items hidden from public views, APIs, Markdown & MCP | `PublicRedesignAndGovernanceTest`, `AiAgentReadinessTest` | **PASS** |
+| **TC-PUB-04** | Public Website | Transformation consent withdrawal | Removes public display copies; private originals preserved in non-web vault | `PublicRedesignAndGovernanceTest` | **PASS** |
+| **TC-PUB-05** | Public Website | Images & SEO metadata | Zero broken local `<img>`, zero missing `alt`, dynamic `<title>`, meta description, canonical, OG tags | Live 28-route crawl, `SeoAnalyticsPerformanceNotificationsTest` | **PASS** |
+| **TC-APT-01** | Appointments | Verified clinic hours (Sat–Thu 10–22, Fri closed) | Friday returns `available: false`; open days return duration-aware slots | `QaComprehensiveAuditTest`, `PlatformSecurityAndWorkflowsTest` | **PASS** |
+| **TC-APT-02** | Appointments | Duplicate / overlapping slot prevention | Second booking at overlapping doctor slot returns HTTP `409 Conflict` | `QaComprehensiveAuditTest` | **PASS** |
+| **TC-APT-03** | Appointments | Full lifecycle: Request → Confirm → Reschedule → Cancel | Status transitions persisted, audited, notifications dispatched; cancelled slot re-opens immediately | `QaComprehensiveAuditTest` | **PASS** |
+| **TC-APT-04** | Appointments | Patient deduplication & ICS calendar download | Canonical MRN matched on normalized E.164 phone; signed ICS link downloads | `PlatformSecurityAndWorkflowsTest` | **PASS** |
+| **TC-INT-01** | International | All 8 integrated `/international/*` pages load | HTTP 200 across all 8 pages with unified branding | `MaxcareInternationalModuleTest` | **PASS** |
+| **TC-INT-02** | International | 12-field enquiry, unique ref, separate marketing consent & disclaimer | Unique `INT-*` reference generated; mandatory non-binding disclaimer displayed | `MaxcareInternationalModuleTest` | **PASS** |
+| **TC-INT-03** | International | Encrypted document vault & malware defense | Files AES-256 encrypted in `storage/app/private/`; PHP/PE payloads rejected | `MaxcareInternationalModuleTest` | **PASS** |
+| **TC-INT-04** | International | 10 statuses, clinician review, dual-control PDF quotation & CSV export | Valid `%PDF-1.4` generated; CSV formula-sanitized; dual clinical+commercial approval enforced | `MaxcareInternationalModuleTest`, `PlatformSecurityAndWorkflowsTest` | **PASS** |
+| **TC-CMP-01** | Medical Camps | Camp creation, slug QR URL & printable PDF poster | Zero internal DB ID or PII in QR URL; valid `%PDF-1.4` poster generated | `MedicalCampManagementTest` | **PASS** |
+| **TC-CMP-02** | Medical Camps | Public registration, minor guardian consent & capacity lock | Under-18 requires guardian details; duplicate returns existing pass; capacity lock enforced | `MedicalCampManagementTest` | **PASS** |
+| **TC-CMP-03** | Medical Camps | QR scanner edge cases, walk-in & offline sync | Rejects invalid/expired/wrong-camp/cancelled/duplicate; walk-in & idempotent offline sync succeed | `MedicalCampManagementTest` | **PASS** |
+| **TC-CMP-04** | Medical Camps | Attendance reports, CSV/Excel exports & follow-up referral | Accurate camp KPIs; CSV & `.xls` exports download; clinic referral creates CRM enquiry | `MedicalCampManagementTest`, `QaComprehensiveAuditTest` | **PASS** |
+| **TC-ADM-01** | Administration | All 20 sidebar modules + Enquiry CRM load for Super Admin | HTTP 200 across all 20 routes and sidebar labels rendered | `AdminDashboardAndCrmTest` | **PASS** |
+| **TC-ADM-02** | Administration | Real DB KPIs & backend filters (`range`, `camp_id`, `specialist_id`) | Zero hardcoded stats; filters recalculate DB counts accurately | `AdminDashboardAndCrmTest` | **PASS** |
+| **TC-ADM-03** | Administration | Role-specific dashboards (Doctor, Camp Staff, Marketing) | Doctor sees assigned work only; Camp Staff sees assigned camps only; Marketing sees zero PHI | `AdminDashboardAndCrmTest` | **PASS** |
+| **TC-ADM-04** | Administration | Unified Enquiry CRM workbench | Search, multi-filter, coordinator + clinician assignment, notes, comms history, status history | `AdminDashboardAndCrmTest` | **PASS** |
+| **TC-ADM-05** | Administration | Roles & Permissions matrix & User unlock | Super Admin updates non-Super-Admin role permissions & unlocks locked accounts | `AdminDashboardAndCrmTest`, `SecurityAndPrivacyHardeningTest` | **PASS** |
+| **TC-SEC-01** | Security | Account lockout, password reset & TOTP 2FA | 5 failed logins lock 15m; strong password enforced; TOTP + single-use recovery codes verified | `SecurityAndPrivacyHardeningTest` | **PASS** |
+| **TC-SEC-02** | Security | SQLi, XSS, CSRF, privilege escalation, IDOR, upload attacks & idle timeout | All payloads neutralized/blocked (403/422); idle session expires cleanly | `QaComprehensiveAuditTest` | **PASS** |
+| **TC-SEC-03** | Security | Expiring signed document URLs, privacy export, erasure & retention | Tampered/expired/unassigned downloads return 403; anonymization scrubs PII/PHI & purges vault | `SecurityAndPrivacyHardeningTest` | **PASS** |
+| **TC-SEC-04** | Security | Immutable hash-chained audit logs & encrypted backup/restore | `update()`/`delete()` throw `LogicException`; SQL tampering detected; backup & restore test PASS | `SecurityAndPrivacyHardeningTest`, live CLI backup/verify | **PASS** |
+| **TC-AI-01** | AI Readiness | Dynamic JSON-LD `@graph` + `sameAs` governance | Valid JSON-LD (`Organization`, `MedicalClinic`, `LocalBusiness`, `WebSite`, `WebPage`, `BreadcrumbList`, `Physician`, `Service`, `MedicalProcedure`, `FAQPage`); zero invented `sameAs` | `AiAgentReadinessTest` | **PASS** |
+| **TC-AI-02** | AI Readiness | Markdown negotiation, `.md` routes, RFC 8288 `Link` & `/llms.txt` | `Accept: text/markdown` returns `text/markdown`; browsers keep HTML; `Link` headers emitted; zero PHI | `AiAgentReadinessTest`, live Apache HTTP test | **PASS** |
+| **TC-AI-03** | AI Readiness | WebMCP & MCP Streamable HTTP (`POST /api/mcp`) + Server Card | Feature-detects `navigator.modelContext`; `/.well-known/mcp/server-card.json` HTTP 200; JSON-RPC 2.0 `initialize`, `tools/list`, `tools/call`, `resources/read` pass with zero PHI | `AiAgentReadinessTest`, live Apache HTTP test | **PASS** |
+| **TC-SEO-01** | SEO / Perf / Notif | `301` redirects, Rawalpindi Local SEO, GA4 zero-PII, minification, 9 notification templates | Redirects fire pre-route with loop protection; >36% minification; 9 templates + PHI scrubber pass | `SeoAnalyticsPerformanceNotificationsTest` | **PASS** |

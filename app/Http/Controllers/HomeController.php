@@ -30,7 +30,7 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        $specialists = Specialist::with('services')
+        $specialists = Specialist::with('services.category')
             ->publicVisible()
             ->orderBy('display_order')
             ->get();
