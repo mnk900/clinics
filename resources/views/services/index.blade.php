@@ -1,70 +1,90 @@
 @extends('layouts.app')
 
-@section('title', 'Specializations & Medical Procedures | Maxcare Clinics')
+@section('title', 'Treatments & Clinical Specializations | Maxcare Clinics')
 
 @section('content')
-<div class="bg-slate-950 text-white py-16 border-b border-slate-900">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-        <span class="text-xs font-bold text-rose-400 bg-rose-950 px-4 py-1.5 rounded-full border border-rose-900">
-            Comprehensive Clinical Directory
-        </span>
-        <h1 class="text-4xl font-extrabold font-heading text-white">Our Medical & Aesthetic Specializations</h1>
-        <p class="text-slate-400 text-base max-w-2xl mx-auto">
-            Discover our tailored procedures across 3D Dentistry, Medical Dermatology, and Sapphire FUE Hair Restoration.
-        </p>
-    </div>
-</div>
+<section class="bg-[#F7F5F0] border-b border-[#E6E9E5] py-14 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <x-ui.breadcrumb :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Treatments & Specialties']]" />
+        <div class="max-w-3xl space-y-3">
+            <x-ui.badge variant="teal">Verified Clinical Directory</x-ui.badge>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#182B28]">Treatments &amp; Medical Specializations</h1>
+            <p class="text-sm sm:text-base text-[#53615D] leading-relaxed">Browse accredited dental, oral surgery, and aesthetic treatments with transparent clinical fee estimates and procedure durations.</p>
+        </div>
 
-<div class="py-20 bg-slate-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        @foreach($categories as $category)
-        <div class="bg-white rounded-3xl p-8 sm:p-12 border border-slate-100 shadow-sm space-y-8">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-6 gap-4">
-                <div>
-                    <span class="text-xs font-bold text-red-700 uppercase tracking-widest">Category</span>
-                    <h2 class="text-3xl font-bold font-heading text-slate-900">{{ $category->title }}</h2>
-                    <p class="text-slate-600 text-sm mt-1">{{ $category->description }}</p>
+        <x-ui.search-box
+            :action="route('services.index')"
+            name="q"
+            :value="$search ?? ''"
+            label="Search Clinical Procedures"
+            placeholder="Search procedures (e.g. Implants, Veneers, HydraFacial, Orthodontics)..."
+            buttonText="Search Treatments"
+        />
+    </div>
+</section>
+
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        @forelse($categories as $category)
+        <div class="bg-[#F7F5F0]/60 rounded-3xl p-6 sm:p-8 border border-[#E6E9E5] space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-[#E6E9E5] pb-5 gap-4">
+                <div class="space-y-1">
+                    <x-ui.badge variant="gold">Department</x-ui.badge>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#182B28]">{{ $category->title }}</h2>
+                    <p class="text-sm text-[#53615D]">{{ $category->description }}</p>
                 </div>
-                <a href="{{ route('services.category', $category->slug) }}" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs py-3 px-6 rounded-xl transition">
-                    View Full Category
-                </a>
+                <x-ui.button :href="route('services.category', $category->slug)" variant="secondary" size="sm" icon="arrow-right">
+                    View Department
+                </x-ui.button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($category->services as $srv)
-                <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200/80 flex flex-col justify-between hover:border-red-600 transition group shadow-sm">
-                    <div>
-                        @if($srv->image_path)
-                        <div class="h-36 w-full bg-slate-200 overflow-hidden relative">
-                            <img src="{{ asset($srv->image_path) }}" alt="{{ $srv->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <x-ui.card :hover="true" padding="p-5" class="flex flex-col justify-between">
+                    @if($srv->image_path)
+                    <x-slot:media>
+                        <x-ui.image :src="$srv->image_path" :alt="$srv->title" preset="service_card" rounded="rounded-none" />
+                    </x-slot:media>
+                    @endif
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between text-xs text-[#53615D]">
+                            <x-ui.badge variant="ivory">{{ $srv->duration_minutes }} mins</x-ui.badge>
+                            @if($srv->is_international_eligible)
+                                <x-ui.badge variant="teal">International</x-ui.badge>
+                            @endif
                         </div>
-                        @endif
-
-                        <div class="p-5">
-                            <h3 class="text-lg font-bold font-heading text-slate-900 mb-2">
-                                <a href="{{ route('services.show', [$category->slug, $srv->slug]) }}" class="hover:text-red-700">
-                                    {{ $srv->title }}
-                                </a>
-                            </h3>
-                            <p class="text-slate-600 text-xs leading-relaxed mb-4">
-                                {{ $srv->short_description }}
-                            </p>
-                        </div>
+                        <h3 class="text-lg font-bold text-[#182B28]">
+                            <a href="{{ route('services.show', [$category->slug, $srv->slug]) }}" class="hover:text-[#063833] transition">{{ $srv->title }}</a>
+                        </h3>
+                        <p class="text-xs text-[#53615D] leading-relaxed line-clamp-2">{{ $srv->short_description }}</p>
                     </div>
-
-                    <div class="p-5 pt-0">
-                        <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
-                            <span class="text-xs font-bold text-red-700">PKR {{ number_format($srv->starting_price ?? 0) }}</span>
-                            <a href="{{ route('services.show', [$category->slug, $srv->slug]) }}" class="text-xs font-bold text-red-700 hover:text-red-800">
-                                Details &rarr;
-                            </a>
+                    <x-slot:footer>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="block text-[11px] text-[#53615D]">Estimated Fee</span>
+                                <span class="text-sm font-bold text-[#063833]">{{ $srv->formattedPrice() }}</span>
+                            </div>
+                            <x-ui.button :href="route('services.show', [$category->slug, $srv->slug])" variant="ghost" size="sm">Details &rarr;</x-ui.button>
                         </div>
-                    </div>
-                </div>
+                    </x-slot:footer>
+                </x-ui.card>
                 @endforeach
             </div>
         </div>
-        @endforeach
+        @empty
+        <x-ui.empty-state
+            icon="search-x"
+            title="No Matching Treatments Found"
+            description="Try clearing your search keyword or contact our Rawalpindi reception desk for personalized clinical guidance."
+        >
+            <x-slot:action>
+                <div class="flex justify-center gap-3">
+                    <x-ui.button :href="route('services.index')" variant="secondary" size="sm">Reset Search</x-ui.button>
+                    <x-ui.button :href="route('contact.index')" variant="primary" size="sm">Contact Clinic Desk</x-ui.button>
+                </div>
+            </x-slot:action>
+        </x-ui.empty-state>
+        @endforelse
     </div>
-</div>
+</section>
 @endsection

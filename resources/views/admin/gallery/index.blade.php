@@ -1,174 +1,122 @@
 @extends('layouts.admin')
 
-@section('title', 'Before & After Transformation Gallery')
+@section('title', 'Consent-Gated Before & After Transformations')
 
 @section('content')
-<div x-data="{ editModalOpen: false, editData: {} }">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        <!-- Add Gallery Case Form -->
-        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <h3 class="text-lg font-bold text-slate-900 font-heading border-b border-slate-100 pb-3">Publish Clinical Case</h3>
-
-            <form action="{{ route('admin.gallery.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
-                @csrf
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Case Title *</label>
-                    <input type="text" name="title" required placeholder="e.g. FUE Hair Transplant 3800 Grafts" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Related Treatment Service</label>
-                    <select name="service_id" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
-                        <option value="">General Clinical Case</option>
-                        @foreach($services as $srv)
-                            <option value="{{ $srv->id }}">{{ $srv->title }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Before Treatment Image</label>
-                    <input type="file" name="before_image" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700">
-                    <span class="text-[11px] text-slate-400">Upload initial pre-procedure condition photo</span>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">After Treatment Image</label>
-                    <input type="file" name="after_image" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700">
-                    <span class="text-[11px] text-slate-400">Upload final post-procedure outcome photo</span>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Case Summary / Patient Notes *</label>
-                    <textarea name="case_summary" required rows="3" placeholder="Describe patient age, Norwood stage/dental condition, and results timeline..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm"></textarea>
-                </div>
-
-                <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                    <input type="checkbox" name="is_published" value="1" checked class="rounded border-slate-300 text-teal-600">
-                    <span>Publish to Live Website</span>
-                </div>
-
-                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition shadow">
-                    Publish Clinical Case
-                </button>
-            </form>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <x-ui.card class="lg:col-span-4 space-y-4" padding="p-6">
+        <div class="border-b border-[#E6E9E5] pb-3">
+            <h1 class="text-base font-bold text-[#182B28]">Upload Clinical Transformation</h1>
+            <p class="text-xs text-[#53615D]">Originals are archived in private non-web storage; optimized EXIF-stripped copies are generated for public display only after consent &amp; approval.</p>
         </div>
+        <form action="{{ route('admin.gallery.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3 text-xs">
+            @csrf
+            <x-ui.input name="title" label="Case Title" required />
+            <x-ui.select name="service_category_id" label="Treatment Category" placeholder="Auto-detect from treatment">
+                @foreach($categories as $cat) <option value="{{ $cat->id }}">{{ $cat->title }}</option> @endforeach
+            </x-ui.select>
+            <x-ui.select name="service_id" label="Related Treatment" placeholder="Select Treatment">
+                @foreach($services as $srv) <option value="{{ $srv->id }}">{{ $srv->title }}</option> @endforeach
+            </x-ui.select>
+            <x-ui.select name="specialist_id" label="Treating Specialist" placeholder="Select Specialist">
+                @foreach($specialists as $sp) <option value="{{ $sp->id }}">{{ $sp->name }}</option> @endforeach
+            </x-ui.select>
+            <x-ui.select name="patient_id" label="Patient Record (Required for Written Consent)" placeholder="Link Canonical Patient MRN">
+                @foreach($patients as $p) <option value="{{ $p->id }}">{{ $p->mrn }} — {{ $p->full_name }}</option> @endforeach
+            </x-ui.select>
+            <div>
+                <label class="block font-semibold text-[#182B28] mb-1">Before Photo (JPG/PNG/WEBP) *</label>
+                <input type="file" name="before_image" required accept=".jpg,.jpeg,.png,.webp" class="mc-control text-xs">
+                <input type="text" name="before_alt_text" placeholder="Before photo alt text (SEO)" class="mc-control text-xs mt-1.5">
+            </div>
+            <div>
+                <label class="block font-semibold text-[#182B28] mb-1">After Photo (JPG/PNG/WEBP) *</label>
+                <input type="file" name="after_image" required accept=".jpg,.jpeg,.png,.webp" class="mc-control text-xs">
+                <input type="text" name="after_alt_text" placeholder="After photo alt text (SEO)" class="mc-control text-xs mt-1.5">
+            </div>
+            <x-ui.input name="treatment_timeline" label="Treatment Timeline" placeholder="e.g. 2 visits over 14 days" />
+            <x-ui.textarea name="case_summary" label="Clinical Summary" required :rows="3" />
+            <label class="flex items-start gap-2 font-semibold text-[#182B28] bg-[#F7F5F0] p-3 rounded-xl border border-[#E6E9E5]">
+                <input type="checkbox" name="photo_consent_confirmed" value="1" class="mt-0.5 rounded text-[#063833]">
+                <span>Written patient photography release consent verified &amp; archived</span>
+            </label>
+            <label class="flex items-center gap-2 font-semibold text-[#182B28]">
+                <input type="checkbox" name="is_published" value="1" class="rounded text-[#063833]"> Publish immediately (if clinician-verified)
+            </label>
+            <x-ui.button type="submit" variant="primary" size="md" class="w-full" icon="upload">Submit Clinical Case</x-ui.button>
+        </form>
+    </x-ui.card>
 
-        <!-- Gallery Cases Grid -->
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-            <h3 class="text-lg font-bold text-slate-900 font-heading border-b border-slate-100 pb-3">Transformation Gallery Cases</h3>
+    <x-ui.card class="lg:col-span-8 space-y-4" padding="p-6">
+        <h2 class="text-base font-bold text-[#182B28] border-b border-[#E6E9E5] pb-3">Transformation Cases, Consent Status &amp; Secure Originals</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+            @foreach($cases as $c)
+            <div class="bg-[#F7F5F0] rounded-2xl p-4 border border-[#E6E9E5] space-y-3 flex flex-col justify-between">
+                <div class="space-y-2.5">
+                    @if($c->publish_status !== 'consent_withdrawn' && $c->before_image_path && $c->after_image_path)
+                    <div class="grid grid-cols-2 gap-2 rounded-xl overflow-hidden border border-[#E6E9E5] bg-white">
+                        <img src="{{ asset($c->before_image_path) }}" alt="{{ $c->before_alt_text ?: $c->title . ' Before' }}" class="w-full h-28 object-cover">
+                        <img src="{{ asset($c->after_image_path) }}" alt="{{ $c->after_alt_text ?: $c->title . ' After' }}" class="w-full h-28 object-cover">
+                    </div>
+                    @else
+                    <div class="p-4 rounded-xl bg-[#FDF2F2] border border-[#A70000]/25 text-[#860000] text-center font-semibold">
+                        Public images removed (Consent Withdrawn)
+                    </div>
+                    @endif
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                @foreach($cases as $c)
-                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3 flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="grid grid-cols-2 gap-2 rounded-xl overflow-hidden relative">
-                            <div class="relative">
-                                <img src="{{ asset($c->before_image_path) }}" class="w-full h-32 object-cover">
-                                <span class="absolute bottom-1 left-1 bg-slate-900/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">BEFORE</span>
-                            </div>
-                            <div class="relative">
-                                <img src="{{ asset($c->after_image_path) }}" class="w-full h-32 object-cover">
-                                <span class="absolute bottom-1 left-1 bg-emerald-600/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">AFTER</span>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-bold text-teal-700 uppercase bg-teal-100 px-2 py-0.5 rounded">{{ $c->service ? $c->service->title : 'General' }}</span>
-                            <form action="{{ route('admin.gallery.toggle-status', $c->id) }}" method="POST" class="inline">
-                                @csrf
-                                @if($c->is_published)
-                                    <button type="submit" title="Click to Unpublish" class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200 hover:bg-rose-100 hover:text-rose-800 transition">
-                                        ● Published
-                                    </button>
-                                @else
-                                    <button type="submit" title="Click to Publish" class="bg-slate-200 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-300 hover:bg-emerald-100 hover:text-emerald-800 transition">
-                                        ○ Draft
-                                    </button>
-                                @endif
-                            </form>
-                        </div>
-
-                        <h4 class="font-bold text-slate-900 text-sm leading-snug">{{ $c->title }}</h4>
-                        <p class="text-xs text-slate-500 line-clamp-2">{{ $c->case_summary }}</p>
+                    <div class="flex flex-wrap justify-between items-center gap-1.5">
+                        <x-ui.badge :variant="$c->publish_status === 'published' ? 'success' : ($c->publish_status === 'consent_withdrawn' ? 'red' : 'gold')">
+                            {{ strtoupper(str_replace('_', ' ', $c->publish_status ?? 'draft')) }}
+                        </x-ui.badge>
+                        <x-ui.badge :variant="$c->hasActiveConsent() ? 'teal' : 'red'">
+                            {{ $c->hasActiveConsent() ? 'Written Consent Active' : ($c->consent_withdrawn_at ? 'Consent Withdrawn' : 'No Consent') }}
+                        </x-ui.badge>
                     </div>
 
-                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
-                        <button type="button" @click="editData = {{ json_encode($c) }}; editModalOpen = true" class="text-teal-600 hover:text-teal-800 font-bold">
-                            Edit Case
-                        </button>
+                    <div>
+                        <span class="text-[11px] font-semibold text-[#8B6E36] uppercase">{{ $c->category?->title ?? $c->service?->title ?? 'General' }}</span>
+                        <h3 class="font-bold text-[#182B28] text-sm">{{ $c->title }}</h3>
+                        <p class="text-[#53615D] line-clamp-2 mt-0.5">{{ $c->case_summary }}</p>
+                    </div>
 
-                        <form action="{{ route('admin.gallery.destroy', $c->id) }}" method="POST" class="inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" onclick="return confirm('Delete this transformation case?')" class="text-rose-600 hover:text-rose-800 font-bold">
-                                Delete Case
-                            </button>
+                    @if($c->original_before_path || $c->original_after_path)
+                    <div class="flex gap-2 pt-1 text-[11px]">
+                        @if($c->original_before_path)
+                            <a href="{{ route('admin.gallery.original', [$c, 'before']) }}" class="text-[#063833] font-semibold underline">Private Original (Before)</a>
+                        @endif
+                        @if($c->original_after_path)
+                            <a href="{{ route('admin.gallery.original', [$c, 'after']) }}" class="text-[#063833] font-semibold underline">Private Original (After)</a>
+                        @endif
+                    </div>
+                    @endif
+                </div>
+
+                <div class="pt-3 border-t border-[#E6E9E5] flex flex-wrap justify-between items-center gap-2">
+                    @can('content.verify_clinical')
+                        @if($c->publish_status !== 'published' && $c->hasActiveConsent())
+                        <form action="{{ route('admin.gallery.verify', $c) }}" method="POST">@csrf
+                            <button type="submit" class="text-[#166534] font-bold hover:underline">Verify &amp; Publish</button>
                         </form>
-                    </div>
+                        @endif
+                    @endcan
+
+                    @if($c->hasActiveConsent())
+                    <form action="{{ route('admin.gallery.withdraw-consent', $c) }}" method="POST" class="inline">
+                        @csrf
+                        <input type="hidden" name="reason" value="Patient withdrew publication consent">
+                        <button type="submit" onclick="return confirm('Withdraw patient consent? This immediately unpublishes the case and deletes public display copies.')" class="text-[#A70000] font-bold hover:underline">
+                            Withdraw Consent
+                        </button>
+                    </form>
+                    @endif
+
+                    <form action="{{ route('admin.gallery.destroy', $c) }}" method="POST">@csrf @method('DELETE')
+                        <button type="submit" onclick="return confirm('Archive this case?')" class="text-[#53615D] hover:text-[#A70000] font-semibold">Archive</button>
+                    </form>
                 </div>
-                @endforeach
             </div>
+            @endforeach
         </div>
-
-    </div>
-
-    <!-- Edit Gallery Case Modal -->
-    <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="editModalOpen = false" class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-slate-200">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-lg font-bold text-slate-900 font-heading">Edit Transformation Case</h3>
-                <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 font-bold text-xl">&times;</button>
-            </div>
-
-            <form :action="'{{ url('/admin/gallery') }}/' + editData.id" method="POST" enctype="multipart/form-data" class="space-y-4">
-                @csrf
-                @method('PUT')
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Case Title *</label>
-                    <input type="text" name="title" x-model="editData.title" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Related Treatment Service</label>
-                    <select name="service_id" x-model="editData.service_id" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
-                        <option value="">General Clinical Case</option>
-                        @foreach($services as $srv)
-                            <option value="{{ $srv->id }}">{{ $srv->title }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Replace Before Image</label>
-                    <input type="file" name="before_image" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white">
-                    <span class="text-[11px] text-slate-400">Leave blank to retain current before photo</span>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Replace After Image</label>
-                    <input type="file" name="after_image" accept="image/*" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white">
-                    <span class="text-[11px] text-slate-400">Leave blank to retain current after photo</span>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Case Summary / Patient Notes *</label>
-                    <textarea name="case_summary" x-model="editData.case_summary" required rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm"></textarea>
-                </div>
-
-                <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                    <input type="checkbox" name="is_published" value="1" :checked="editData.is_published" class="rounded border-slate-300 text-teal-600">
-                    <span>Publish to Live Website</span>
-                </div>
-
-                <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
-                    <button type="button" @click="editModalOpen = false" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs">Cancel</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow">Update Case</button>
-                </div>
-            </form>
-        </div>
-    </div>
+    </x-ui.card>
 </div>
 @endsection

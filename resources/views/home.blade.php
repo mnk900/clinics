@@ -1,428 +1,467 @@
 @extends('layouts.app')
 
-@section('title', 'Maxcare Clinics | Care Comes First, Confidence Follows')
+@section('title', 'Maxcare Clinics | Dental, Aesthetic & International Healthcare Rawalpindi')
+@section('meta_description', 'Maxcare Clinics Rawalpindi — Care Comes First, Confidence Follows. Accredited specialists, priority online booking, medical camps, and MAXCARE INTERNATIONAL care.')
 
 @section('content')
-<!-- Hero Section -->
-<section class="relative bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden pt-12 pb-24 lg:pt-20 lg:pb-32 border-b border-slate-800">
-    <!-- Decorative background elements -->
-    <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-red-700/15 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-96 h-96 bg-rose-600/15 rounded-full blur-3xl pointer-events-none"></div>
+@php
+    $waDigits = \App\Models\ClinicSetting::whatsappDigits();
+    $openSummary = $clinicHoursSummary['open_summary'] ?? 'Saturday – Thursday: 10:00 AM – 10:00 PM';
+    $closedSummary = $clinicHoursSummary['closed_summary'] ?? 'Friday: Closed';
+    $phoneMobile = $clinicSettings['phone_mobile'] ?? '+92 300 0559132';
+    $clinicEmail = $clinicSettings['clinic_email'] ?? $clinicSettings['email_primary'] ?? 'info@maxcareclinics.pk';
+    $clinicAddress = $clinicSettings['address_street'] ?? 'Plot #153B, 4th Road, Satellite Town, Chandni Chowk, Rawalpindi, Punjab 46000';
+    $heroImage = $featuredServices->first()?->image_path ?? 'images/cases/smile-after.svg';
+@endphp
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            <!-- Hero Left Text -->
-            <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-950/60 border border-red-800/60 text-rose-300 text-xs font-semibold tracking-wide uppercase">
-                    <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Premier Rawalpindi Aesthetic & Medical Centre
-                </div>
+<!-- 1. HERO SECTION (Warm Ivory #F7F5F0 + Deep Clinical Teal #063833) -->
+<section class="bg-[#F7F5F0] border-b border-[#E6E9E5] py-16 lg:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-7">
+            <x-ui.badge variant="gold">
+                <i data-lucide="shield-check" aria-hidden="true" class="w-3.5 h-3.5"></i>
+                Rawalpindi Clinical Headquarters &amp; MAXCARE INTERNATIONAL
+            </x-ui.badge>
 
-                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-heading tracking-tight leading-tight">
-                    Care Comes First,<br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-rose-400 to-rose-200">
-                        Confidence Follows.
-                    </span>
-                </h1>
+            <h1 class="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-[#182B28] leading-[1.12]">
+                Care Comes First,<br>
+                <span class="text-[#063833]">Confidence Follows.</span>
+            </h1>
 
-                <p class="text-slate-300 text-lg sm:text-xl max-w-2xl leading-relaxed font-light">
-                    Welcome to <strong class="text-white font-semibold">Maxcare Clinics</strong>. We deliver advanced 3D digital dentistry, medical-grade aesthetic dermatology, and natural FUE hair restoration with uncompromised clinical precision in Rawalpindi.
-                </p>
-
-                <!-- Value Highlights Grid -->
-                <div class="grid grid-cols-3 gap-4 pt-2 border-t border-slate-800 text-left">
-                    <div>
-                        <div class="text-2xl lg:text-3xl font-bold font-heading text-red-400">3,500+</div>
-                        <div class="text-xs text-slate-400 font-medium">Successful FUE Transplants</div>
-                    </div>
-                    <div>
-                        <div class="text-2xl lg:text-3xl font-bold font-heading text-rose-400">100%</div>
-                        <div class="text-xs text-slate-400 font-medium">Natural Smile Designs</div>
-                    </div>
-                    <div>
-                        <div class="text-2xl lg:text-3xl font-bold font-heading text-red-300">12+ Yrs</div>
-                        <div class="text-xs text-slate-400 font-medium">Clinical Excellence</div>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                    <a href="{{ route('booking.index') }}" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-700 to-rose-700 hover:from-red-800 hover:to-rose-800 text-white font-bold text-base px-8 py-4 rounded-xl shadow-lg shadow-red-700/25 transition transform hover:-translate-y-0.5">
-                        <i data-lucide="calendar-check" class="w-5 h-5"></i>
-                        <span>Book Priority Consultation</span>
-                    </a>
-                    <a href="#specializations" class="inline-flex items-center justify-center gap-2 bg-slate-800/80 hover:bg-slate-800 text-slate-200 font-semibold text-base px-8 py-4 rounded-xl border border-slate-700 transition">
-                        <span>Explore Treatments</span>
-                        <i data-lucide="arrow-down" class="w-4 h-4"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Hero Right Interactive Quick Appointment Box -->
-            <div class="lg:col-span-5">
-                <div class="bg-white/95 backdrop-blur-xl p-8 rounded-3xl shadow-2xl border border-white/20 text-slate-800 space-y-6">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                        <div>
-                            <h3 class="text-xl font-bold font-heading text-slate-900">Priority Booking Bar</h3>
-                            <p class="text-xs text-slate-500">Check instant doctor availability</p>
-                        </div>
-                        <span class="p-2 bg-rose-50 text-red-700 rounded-xl">
-                            <i data-lucide="clock" class="w-6 h-6"></i>
-                        </span>
-                    </div>
-
-                    <form action="{{ route('booking.index') }}" method="GET" class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Select Treatment Specialty</label>
-                            <select name="category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
-                                <option value="">All Core Specializations</option>
-                                @foreach($categories as $cat)
-                                    <option value="{{ $cat->slug }}">{{ $cat->title }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Preferred Specialist</label>
-                            <select name="specialist_id" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
-                                <option value="">Next Available Specialist</option>
-                                @foreach($specialists as $spec)
-                                    <option value="{{ $spec->id }}">{{ $spec->name }} ({{ $spec->title }})</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Desired Appointment Date</label>
-                            <input type="date" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d', strtotime('+1 day')) }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-800 font-medium focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition">
-                        </div>
-
-                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-                            <i data-lucide="search" class="w-4 h-4 text-rose-400"></i>
-                            <span>Check Time Slot Availability</span>
-                        </button>
-
-                        <p class="text-center text-xs text-slate-400">
-                            Strict Mon – Sat 10:00 AM – 8:00 PM schedule. No waiting queue.
-                        </p>
-                    </form>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-
-<!-- Specialization Hub -->
-<section id="specializations" class="py-20 bg-slate-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span class="text-red-700 font-bold text-xs uppercase tracking-widest bg-rose-50 px-3 py-1 rounded-full border border-rose-100">Medical Excellence</span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold font-heading text-slate-900">
-                Core Clinical Specializations
-            </h2>
-            <p class="text-slate-600 leading-relaxed">
-                Maxcare Clinics combines advanced technology with meticulous medical protocols to enhance your health, smile, and natural self-confidence.
+            <p class="text-base sm:text-lg text-[#53615D] max-w-xl leading-relaxed">
+                Evidence-based dental surgery, aesthetic dermatology, and restorative care led by PMDC-accredited specialists in Satellite Town, Rawalpindi—trusted by local families and international patients worldwide.
             </p>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            @foreach($categories as $category)
-            <div class="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 flex flex-col justify-between group">
-                <div>
-                    <div class="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 text-red-700 flex items-center justify-center mb-6 group-hover:bg-red-700 group-hover:text-white transition-colors duration-300 shadow-sm">
-                        @if($category->icon == 'smile')
-                            <i data-lucide="smile" class="w-8 h-8"></i>
-                        @elseif($category->icon == 'sparkles')
-                            <i data-lucide="sparkles" class="w-8 h-8"></i>
-                        @else
-                            <i data-lucide="scissors" class="w-8 h-8"></i>
-                        @endif
-                    </div>
-
-                    <h3 class="text-2xl font-bold font-heading text-slate-900 mb-3 group-hover:text-red-700 transition">
-                        {{ $category->title }}
-                    </h3>
-
-                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                        {{ $category->description }}
-                    </p>
-
-                    <div class="border-t border-slate-100 pt-4 mb-6">
-                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Popular Treatments</h4>
-                        <ul class="space-y-2">
-                            @foreach($category->services->take(4) as $service)
-                            <li class="flex items-center justify-between text-sm text-slate-700 font-medium">
-                                <a href="{{ route('services.show', [$category->slug, $service->slug]) }}" class="hover:text-red-700 flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
-                                    <span>{{ $service->title }}</span>
-                                </a>
-                                @if($service->starting_price)
-                                    <span class="text-xs font-semibold text-slate-500">From PKR {{ number_format($service->starting_price) }}</span>
-                                @endif
-                            </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-
-                <a href="{{ route('services.category', $category->slug) }}" class="inline-flex items-center gap-2 text-sm font-bold text-red-700 hover:text-red-800 group-hover:translate-x-1 transition-transform">
-                    <span>View All Category Treatments</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </a>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+                <x-ui.button :href="route('booking.index')" variant="primary" size="lg" icon="calendar">Book Priority Appointment</x-ui.button>
+                <x-ui.button :href="route('international.index')" variant="secondary" size="lg" icon="globe">MAXCARE INTERNATIONAL</x-ui.button>
+                <x-ui.button href="https://wa.me/{{ $waDigits }}?text={{ rawurlencode('Hello Maxcare Clinics! I would like to book a consultation.') }}" target="_blank" rel="noopener noreferrer" variant="whatsapp" size="lg" icon="message-circle">WhatsApp</x-ui.button>
             </div>
-            @endforeach
+
+            <!-- Live Quick Slot Search Bar -->
+            <form action="{{ route('booking.index') }}" method="GET" class="bg-white border border-[#E6E9E5] rounded-2xl p-4 shadow-[0_4px_20px_rgba(6,56,51,0.05)] grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                <div>
+                    <label for="home-cat" class="block text-[11px] font-semibold uppercase tracking-wider text-[#53615D] mb-1">Specialty</label>
+                    <select id="home-cat" name="category" class="mc-control text-xs py-2.5">
+                        <option value="">All Departments</option>
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->slug }}">{{ $cat->title }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="home-doc" class="block text-[11px] font-semibold uppercase tracking-wider text-[#53615D] mb-1">Specialist</label>
+                    <select id="home-doc" name="specialist_id" class="mc-control text-xs py-2.5">
+                        <option value="">Next Available</option>
+                        @foreach($specialists as $sp)
+                            <option value="{{ $sp->id }}">{{ $sp->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="home-date" class="block text-[11px] font-semibold uppercase tracking-wider text-[#53615D] mb-1">Preferred Date</label>
+                    <input id="home-date" name="date" type="date" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d', strtotime('+1 day')) }}" class="mc-control text-xs py-2.5">
+                </div>
+                <x-ui.button type="submit" variant="primary" size="md" class="w-full" icon="search">Check Slots</x-ui.button>
+            </form>
         </div>
 
+        <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white p-3 rounded-3xl border border-[#E6E9E5] shadow-[0_12px_32px_rgba(6,56,51,0.08)]">
+                <x-ui.image :src="$heroImage" alt="Maxcare Clinics Rawalpindi Clinical Care" preset="hero" rounded="rounded-2xl" />
+                <div class="p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-[#8B6E36]">Verified Clinical Hours</p>
+                        <p class="text-sm font-bold text-[#182B28] mt-0.5">{{ $openSummary }}</p>
+                    </div>
+                    <x-ui.badge variant="red">{{ $closedSummary }}</x-ui.badge>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
-<!-- Featured Treatments Section -->
-<section class="py-20 bg-white border-y border-slate-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
+<!-- 2. TRUST INDICATORS -->
+<section class="bg-white border-b border-[#E6E9E5] py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
+        @foreach([
+            ['award', 'PMDC-Licensed Consultants', 'Board-qualified specialists with transparent credentials'],
+            ['shield-check', 'Hospital-Grade Sterilization', 'Strict cross-infection & autoclave clinical protocols'],
+            ['lock', 'Encrypted Patient Records', 'Canonical MRN & private diagnostic document vault'],
+            ['globe', 'International Concierge', 'Multi-currency quotations & Islamabad airport pickup'],
+        ] as [$icon, $title, $desc])
+        <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#F7F5F0] border border-[#E6E9E5] text-[#063833] flex items-center justify-center shrink-0">
+                <i data-lucide="{{ $icon }}" aria-hidden="true" class="w-5 h-5"></i>
+            </div>
             <div>
-                <span class="text-red-700 font-bold text-xs uppercase tracking-widest">High Conversion Solutions</span>
-                <h2 class="text-3xl font-extrabold font-heading text-slate-900 mt-1">Featured Medical Treatments</h2>
+                <h2 class="text-sm font-bold text-[#182B28]">{{ $title }}</h2>
+                <p class="text-xs text-[#53615D] mt-0.5 leading-relaxed">{{ $desc }}</p>
             </div>
-            <a href="{{ route('services.index') }}" class="inline-flex items-center gap-2 font-bold text-red-700 hover:text-red-800">
-                <span>View Full Procedure Directory</span>
-                <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </a>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            @foreach($featuredServices as $service)
-            <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200/80 hover:border-red-600 transition shadow-sm hover:shadow-md flex flex-col justify-between group">
-                <div>
-                    @if($service->image_path)
-                    <div class="h-44 w-full bg-slate-200 overflow-hidden relative">
-                        <img src="{{ asset($service->image_path) }}" alt="{{ $service->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                    </div>
-                    @endif
-
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-4">
-                            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-100 text-rose-900 font-bold">
-                                {{ $service->category->title }}
-                            </span>
-                            <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
-                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> {{ $service->duration_minutes }} mins
-                            </span>
-                        </div>
-
-                        <h3 class="text-xl font-bold font-heading text-slate-900 mb-2">
-                            <a href="{{ route('services.show', [$service->category->slug, $service->slug]) }}" class="hover:text-red-700">
-                                {{ $service->title }}
-                            </a>
-                        </h3>
-
-                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                            {{ $service->short_description }}
-                        </p>
-
-                        @if($service->benefits_json)
-                        <div class="flex flex-wrap gap-1.5 mb-6">
-                            @foreach($service->benefits_json as $benefit)
-                                <span class="text-xs bg-white text-slate-700 px-2.5 py-1 rounded-full border border-slate-200">
-                                    ✓ {{ $benefit }}
-                                </span>
-                            @endforeach
-                        </div>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="p-6 pt-0">
-                    <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
-                        <div>
-                            <span class="text-xs text-slate-400 block">Starting Fee</span>
-                            <span class="text-lg font-bold text-slate-900">PKR {{ number_format($service->starting_price ?? 0) }}</span>
-                        </div>
-                        <a href="{{ route('booking.index') }}?service_id={{ $service->id }}" class="bg-red-700 hover:bg-red-800 text-white font-semibold text-xs py-2.5 px-4 rounded-xl transition shadow-sm">
-                            Book Procedure
-                        </a>
-                    </div>
-                </div>
-            </div>
-            @endforeach
-        </div>
-
+        @endforeach
     </div>
 </section>
 
-<!-- Interactive Before & After Transformation Gallery -->
-<section id="gallery" class="py-20 bg-slate-950 text-white border-t border-slate-900">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span class="text-rose-400 font-bold text-xs uppercase tracking-widest bg-rose-950 px-3 py-1 rounded-full border border-rose-900">Verified Clinical Outcomes</span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold font-heading text-white">
-                Before & After Transformations
-            </h2>
-            <p class="text-slate-400 leading-relaxed">
-                Real patient results achieved at Maxcare Clinics Rawalpindi. Move the slider or toggle tabs to inspect authentic treatment outcomes.
-            </p>
+<!-- 3. THREE SPECIALTIES -->
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div class="max-w-2xl space-y-3">
+            <x-ui.badge variant="teal">Clinical Departments</x-ui.badge>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-[#182B28]">Three Dedicated Centers of Excellence</h2>
+            <p class="text-sm sm:text-base text-[#53615D]">Structured clinical pathways combining digital diagnostics, minimally invasive procedures, and specialist oversight.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            @foreach($cases as $case)
-            <div class="bg-slate-900 rounded-3xl p-6 border border-slate-800 space-y-4 shadow-xl">
-                <!-- Comparison Canvas container -->
-                <div class="relative rounded-2xl overflow-hidden aspect-[4/3] bg-slate-950 border border-slate-800" x-data="{ sliderPos: 50 }">
-                    <!-- Before Image (Base) -->
-                    <img src="{{ asset($case->before_image_path) }}" alt="{{ $case->title }} Before" class="absolute inset-0 w-full h-full object-cover">
-                    
-                    <!-- After Image (Clipped Overlay) -->
-                    <div class="absolute inset-0 overflow-hidden" :style="'width: ' + sliderPos + '%'">
-                        <img src="{{ asset($case->after_image_path) }}" alt="{{ $case->title }} After" class="absolute inset-0 w-full h-full object-cover max-w-none" style="width: 100%;">
-                    </div>
-
-                    <!-- Divider handle line -->
-                    <div class="absolute top-0 bottom-0 w-1 bg-white shadow-2xl z-10" :style="'left: ' + sliderPos + '%'">
-                        <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-red-700 text-white flex items-center justify-center shadow-lg border-2 border-white text-xs">
-                            ↔
-                        </div>
-                    </div>
-
-                    <!-- Range input control -->
-                    <input type="range" min="0" max="100" x-model="sliderPos" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20">
-                </div>
-
-                <div class="space-y-2">
-                    <span class="text-xs font-semibold text-rose-400 uppercase tracking-wider">{{ $case->service ? $case->service->title : 'Clinical Case' }}</span>
-                    <h3 class="text-lg font-bold text-white leading-snug">{{ $case->title }}</h3>
-                    <p class="text-slate-400 text-xs leading-relaxed">
-                        {{ $case->case_summary }}
-                    </p>
-                </div>
-            </div>
-            @endforeach
-        </div>
-
-        <!-- Medical Disclaimer -->
-        <div class="mt-12 bg-slate-900/60 p-4 rounded-xl border border-slate-800 text-center text-xs text-slate-500 max-w-3xl mx-auto">
-            <strong class="text-slate-400">Medical Disclaimer:</strong> Individual results may vary based on physiological factors, age, and adherence to post-procedure clinical guidelines. All photos are published with patient consent.
-        </div>
-
-    </div>
-</section>
-
-<!-- Doctors / Specialists Section -->
-<section id="doctors" class="py-20 bg-slate-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span class="text-red-700 font-bold text-xs uppercase tracking-widest bg-rose-50 px-3 py-1 rounded-full border border-rose-100">Senior Medical Staff</span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold font-heading text-slate-900">
-                Meet Our Clinical Specialists
-            </h2>
-            <p class="text-slate-600 leading-relaxed">
-                Our board-certified physicians, surgeons, and aesthetic specialists bring decades of international expertise to Rawalpindi.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            @foreach($specialists as $doctor)
-            <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 text-center space-y-4 flex flex-col justify-between">
-                <div>
-                    <div class="w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-rose-100 shadow-md mb-6">
-                        <img src="{{ asset($doctor->avatar_path ?? 'images/doctors/dr-farhan.svg') }}" alt="{{ $doctor->name }}" class="w-full h-full object-cover">
-                    </div>
-
-                    <span class="inline-block text-xs font-bold text-red-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-100 mb-2">
-                        {{ $doctor->qualification_summary }}
-                    </span>
-
-                    <h3 class="text-2xl font-bold font-heading text-slate-900">{{ $doctor->name }}</h3>
-                    <p class="text-sm font-semibold text-rose-700 mb-3">{{ $doctor->title }}</p>
-
-                    <p class="text-slate-600 text-xs leading-relaxed">
-                        {{ $doctor->bio }}
-                    </p>
-                </div>
-
-                <a href="{{ route('booking.index') }}?specialist_id={{ $doctor->id }}" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm py-3 rounded-xl transition inline-block">
-                    Book Priority Consultation
-                </a>
-            </div>
-            @endforeach
-        </div>
-
-    </div>
-</section>
-
-<!-- Location & Contact Section -->
-<section id="location" class="py-20 bg-white border-t border-slate-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            <!-- Contact details & Rawalpindi address -->
-            <div class="lg:col-span-5 space-y-6">
-                <span class="text-red-700 font-bold text-xs uppercase tracking-widest bg-rose-50 px-3 py-1 rounded-full">Rawalpindi Headquarters</span>
-                
-                <h2 class="text-3xl font-extrabold font-heading text-slate-900">
-                    Visit Maxcare Clinics
-                </h2>
-
-                <p class="text-slate-600 leading-relaxed">
-                    Conveniently located at Chandni Chowk, Satellite Town, Rawalpindi. Dedicated patient parking and valet assistance available.
-                </p>
-
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @foreach($categories->take(3) as $cat)
+            <x-ui.card :hover="true" :ivory="true" class="flex flex-col justify-between">
                 <div class="space-y-4">
-                    <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                        <div class="p-3 bg-red-700 text-white rounded-xl">
-                            <i data-lucide="map-pin" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-slate-900">Physical Address</h4>
-                            <p class="text-slate-600 text-sm">{{ $clinicSettings['address_street'] ?? 'Plot #153B, 4th Road, Satellite Town, Chandni Chowk, Rawalpindi, Punjab 46000, PK' }}</p>
-                        </div>
+                    <div class="w-12 h-12 rounded-2xl bg-[#063833] text-[#C6A66B] flex items-center justify-center">
+                        <i data-lucide="{{ $cat->icon ?: 'stethoscope' }}" aria-hidden="true" class="w-6 h-6"></i>
                     </div>
-
-                    <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                        <div class="p-3 bg-rose-700 text-white rounded-xl">
-                            <i data-lucide="clock" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-slate-900">Clinical Operational Hours</h4>
-                            <p class="text-slate-600 text-sm">{{ $clinicSettings['operating_hours_weekdays'] ?? 'Monday – Saturday: 10:00 AM – 8:00 PM' }}</p>
-                            <p class="text-rose-600 text-xs font-semibold">{{ $clinicSettings['operating_hours_sunday'] ?? 'Sundays: Strictly Closed' }}</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                        <div class="p-3 bg-slate-900 text-white rounded-xl">
-                            <i data-lucide="phone-call" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-slate-900">Direct Contact Numbers</h4>
-                            <p class="text-slate-700 text-sm">
-                                <strong>Mobile:</strong> <a href="tel:{{ $clinicSettings['phone_mobile'] ?? '+923000000000' }}" class="hover:text-red-700 font-semibold">{{ $clinicSettings['phone_mobile'] ?? '+92 300 0000000' }}</a>
-                            </p>
-                            @if(!empty($clinicSettings['phone_landline']))
-                            <p class="text-slate-700 text-sm">
-                                <strong>Landline:</strong> <span class="font-semibold">{{ $clinicSettings['phone_landline'] }}</span>
-                            </p>
-                            @endif
-                            <p class="text-slate-700 text-sm">
-                                <strong>WhatsApp:</strong> <a href="https://wa.me/{{ $clinicSettings['phone_whatsapp'] ?? '923000000000' }}" target="_blank" class="text-emerald-600 font-semibold hover:underline">+{{ $clinicSettings['phone_whatsapp'] ?? '923000000000' }}</a>
-                            </p>
-                            <p class="text-xs text-slate-500 mt-1">{{ $clinicSettings['clinic_email'] ?? $clinicSettings['email_primary'] ?? 'info@maxcareclinics.pk' }}</p>
-                        </div>
-                    </div>
+                    <h3 class="text-xl font-bold text-[#182B28]">{{ $cat->title }}</h3>
+                    <p class="text-sm text-[#53615D] leading-relaxed">{{ $cat->description }}</p>
+                    <ul class="space-y-2 pt-3 border-t border-[#E6E9E5] text-xs">
+                        @foreach($cat->services->take(3) as $srv)
+                        <li class="flex justify-between gap-2 text-[#182B28] font-medium">
+                            <a href="{{ route('services.show', [$cat->slug, $srv->slug]) }}" class="hover:text-[#063833] truncate">{{ $srv->title }}</a>
+                            <span class="text-[#53615D] shrink-0">{{ $srv->formattedPrice() }}</span>
+                        </li>
+                        @endforeach
+                    </ul>
                 </div>
-            </div>
+                <x-slot:footer>
+                    <a href="{{ route('services.category', $cat->slug) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#063833] hover:underline">
+                        Explore {{ $cat->title }} <i data-lucide="arrow-right" aria-hidden="true" class="w-3.5 h-3.5"></i>
+                    </a>
+                </x-slot:footer>
+            </x-ui.card>
+            @endforeach
+        </div>
+    </div>
+</section>
 
-            <!-- Embedded Google Map -->
-            <div class="lg:col-span-7 rounded-3xl overflow-hidden shadow-xl border border-slate-200 h-96 lg:h-[450px]">
-                <iframe src="{{ $clinicSettings['google_maps_embed'] ?? 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3321.439055420239!2d73.0642!3d33.6331!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38df949c8f000000%3A0x0!2zMzPCsDM3JzffTiA3M8KwMDMnNTEuOCJF!5e0!3m2!1sen!2spk!4v1680000000000!5m2!1sen!2spk' }}" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<!-- 4. FEATURED TREATMENTS -->
+<section class="py-20 bg-[#F7F5F0] border-y border-[#E6E9E5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="space-y-2">
+                <x-ui.badge variant="gold">Transparent Care</x-ui.badge>
+                <h2 class="text-3xl font-extrabold text-[#182B28]">Featured Clinical Treatments</h2>
             </div>
-
+            <x-ui.button :href="route('services.index')" variant="secondary" size="sm" icon="arrow-right">View All Treatments</x-ui.button>
         </div>
 
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach($featuredServices as $srv)
+            <x-ui.card :hover="true" padding="p-6" class="flex flex-col justify-between">
+                <x-slot:media>
+                    <x-ui.image :src="$srv->image_path" :alt="$srv->title" preset="service_card" rounded="rounded-none" />
+                </x-slot:media>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-xs">
+                        <x-ui.badge variant="ivory">{{ $srv->category?->title }}</x-ui.badge>
+                        <span class="text-[#53615D] font-medium">{{ $srv->duration_minutes }} mins</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-[#182B28]">
+                        <a href="{{ route('services.show', [$srv->category->slug, $srv->slug]) }}" class="hover:text-[#063833]">{{ $srv->title }}</a>
+                    </h3>
+                    <p class="text-sm text-[#53615D] line-clamp-2 leading-relaxed">{{ $srv->short_description }}</p>
+                </div>
+                <x-slot:footer>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="block text-[11px] text-[#53615D]">Estimated Fee</span>
+                            <span class="text-sm font-bold text-[#063833]">{{ $srv->formattedPrice() }}</span>
+                        </div>
+                        <x-ui.button :href="route('booking.index', ['service_id' => $srv->id])" variant="primary" size="sm">Book</x-ui.button>
+                    </div>
+                </x-slot:footer>
+            </x-ui.card>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<!-- 5. SPECIALISTS -->
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="space-y-2 max-w-2xl">
+                <x-ui.badge variant="teal">Clinical Leadership</x-ui.badge>
+                <h2 class="text-3xl font-extrabold text-[#182B28]">Meet Our Accredited Specialists</h2>
+                <p class="text-sm text-[#53615D]">Experienced dental surgeons, orthodontists, dermatologists, and restorative specialists dedicated to measurable patient outcomes.</p>
+            </div>
+            <x-ui.button :href="route('doctors.index')" variant="secondary" size="sm">All Specialists</x-ui.button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach($specialists->take(4) as $doc)
+            <x-ui.card :hover="true" padding="p-5" class="flex flex-col justify-between">
+                <x-slot:media>
+                    <x-ui.image :src="$doc->avatar_path" :alt="$doc->name" preset="doctor" rounded="rounded-none" objectPosition="object-top" />
+                </x-slot:media>
+                <div class="space-y-2">
+                    <p class="text-[11px] font-semibold text-[#8B6E36] uppercase tracking-wide">{{ $doc->qualification_summary }}</p>
+                    <h3 class="text-base font-bold text-[#182B28]"><a href="{{ route('doctors.show', $doc->slug) }}" class="hover:text-[#063833]">{{ $doc->name }}</a></h3>
+                    <p class="text-xs text-[#53615D]">{{ $doc->title }}</p>
+                </div>
+                <x-slot:footer>
+                    <div class="flex gap-2">
+                        <x-ui.button :href="route('doctors.show', $doc->slug)" variant="ghost" size="sm" class="w-1/2">Profile</x-ui.button>
+                        <x-ui.button :href="route('booking.index', ['specialist_id' => $doc->id])" variant="primary" size="sm" class="w-1/2">Consult</x-ui.button>
+                    </div>
+                </x-slot:footer>
+            </x-ui.card>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<!-- 6. WHY MAXCARE & 7. PATIENT JOURNEY -->
+<section class="py-20 bg-[#F7F5F0] border-y border-[#E6E9E5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-5 space-y-4">
+                <x-ui.badge variant="gold">Why Maxcare Clinics</x-ui.badge>
+                <h2 class="text-3xl font-extrabold text-[#182B28]">Clinical Precision Without Compromise</h2>
+                <p class="text-sm text-[#53615D] leading-relaxed">We design every appointment around unhurried diagnostics, transparent treatment options, and long-term patient safety rather than high-volume turnover.</p>
+            </div>
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                @foreach([
+                    ['01', 'Evidence-Based Protocols', 'Every treatment plan is clinically reviewed with digital diagnostics before intervention.'],
+                    ['02', 'Transparent Pricing Policy', 'Clear estimates or consultation-based quotations—zero hidden clinical fees.'],
+                    ['03', 'Privacy-First Medical Records', 'Encrypted clinical notes, documented consent ledger, and strict role-based data access.'],
+                    ['04', 'Seamless Continuity of Care', 'One Medical Record Number linking local visits, international plans, and camp screenings.'],
+                ] as [$num, $t, $d])
+                <x-ui.card>
+                    <span class="mc-heading text-xs font-extrabold text-[#C6A66B]">{{ $num }}</span>
+                    <h3 class="text-base font-bold text-[#182B28] mt-1">{{ $t }}</h3>
+                    <p class="text-xs text-[#53615D] mt-1.5 leading-relaxed">{{ $d }}</p>
+                </x-ui.card>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-[#E6E9E5] p-8 sm:p-10 space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <x-ui.badge variant="teal">Your Patient Journey</x-ui.badge>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-[#182B28]">Four Calm Steps From Enquiry to Recovery</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach([
+                    ['1', 'Select & Book Online', 'Pick your treatment, qualified clinician, and real-time slot synced with verified clinic hours.'],
+                    ['2', 'Instant Confirmation', 'Receive your reference token, calendar invite (.ics), and QR check-in pass.'],
+                    ['3', 'Specialist Evaluation', 'Arrive at Chandni Chowk HQ for fast QR check-in and unhurried clinical diagnosis.'],
+                    ['4', 'Guided Aftercare', 'Follow structured post-op guidelines with direct specialist follow-up support.'],
+                ] as [$step, $title, $desc])
+                <div class="space-y-2.5">
+                    <div class="w-9 h-9 rounded-full bg-[#063833] text-white text-xs font-bold flex items-center justify-center">{{ $step }}</div>
+                    <h3 class="text-sm font-bold text-[#182B28]">{{ $title }}</h3>
+                    <p class="text-xs text-[#53615D] leading-relaxed">{{ $desc }}</p>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 8. TRANSFORMATIONS (Consent-Verified) -->
+@if($cases->isNotEmpty())
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="space-y-2">
+                <x-ui.badge variant="teal">Consent-Verified Outcomes</x-ui.badge>
+                <h2 class="text-3xl font-extrabold text-[#182B28]">Patient Transformations</h2>
+            </div>
+            <x-ui.button :href="route('transformations.index')" variant="secondary" size="sm">View Full Gallery</x-ui.button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @foreach($cases->take(3) as $case)
+            <x-ui.card padding="p-5" class="space-y-4">
+                <div class="relative rounded-xl overflow-hidden aspect-[4/3] bg-[#F7F5F0] border border-[#E6E9E5]" x-data="{ pos: 50 }">
+                    <img src="{{ asset($case->before_image_path) }}" alt="{{ $case->title }} Before" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 overflow-hidden" :style="'width: ' + pos + '%'">
+                        <img src="{{ asset($case->after_image_path) }}" alt="{{ $case->title }} After" loading="lazy" class="absolute inset-0 w-full h-full object-cover max-w-none" style="width: 100%;">
+                    </div>
+                    <div class="absolute top-0 bottom-0 w-0.5 bg-white z-10" :style="'left: ' + pos + '%'">
+                        <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-[#063833] text-white border-2 border-white flex items-center justify-center text-xs">↔</div>
+                    </div>
+                    <input type="range" min="0" max="100" x-model="pos" aria-label="Slide to compare before and after for {{ $case->title }}" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20">
+                </div>
+                <div class="space-y-1">
+                    <p class="text-[11px] font-semibold uppercase text-[#8B6E36]">{{ $case->service?->title ?? 'Clinical Case' }}</p>
+                    <h3 class="text-base font-bold text-[#182B28]">{{ $case->title }}</h3>
+                    <p class="text-xs text-[#53615D] leading-relaxed">{{ $case->case_summary }}</p>
+                </div>
+            </x-ui.card>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+<!-- 9. TESTIMONIALS & 10. MEDICAL CAMPS -->
+<section class="py-20 bg-[#F7F5F0] border-t border-[#E6E9E5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        @if($testimonials->isNotEmpty())
+        <div class="space-y-8">
+            <div class="text-center max-w-xl mx-auto space-y-2">
+                <x-ui.badge variant="gold">Patient Stories</x-ui.badge>
+                <h2 class="text-3xl font-extrabold text-[#182B28]">Verified Patient Experiences</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                @foreach($testimonials->take(3) as $t)
+                <x-ui.card>
+                    <div class="text-[#C6A66B] text-sm tracking-widest mb-3" aria-label="{{ $t->rating }} stars">{{ str_repeat('★', $t->rating) }}</div>
+                    <p class="text-sm text-[#182B28] leading-relaxed">"{{ $t->content }}"</p>
+                    <div class="mt-4 pt-3 border-t border-[#E6E9E5] flex justify-between text-xs">
+                        <strong class="text-[#182B28]">{{ $t->display_name }}</strong>
+                        <span class="text-[#53615D]">{{ $t->patient_country }}</span>
+                    </div>
+                </x-ui.card>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
+        @if($upcomingCamps->isNotEmpty())
+        <div class="space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div class="space-y-2">
+                    <x-ui.badge variant="teal">Community Outreach</x-ui.badge>
+                    <h2 class="text-3xl font-extrabold text-[#182B28]">Medical &amp; Dental Screening Camps</h2>
+                </div>
+                <x-ui.button :href="route('camps.index')" variant="secondary" size="sm">All Camps</x-ui.button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                @foreach($upcomingCamps as $camp)
+                <x-ui.card :hover="true" class="flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <x-ui.badge variant="teal">{{ strtoupper($camp->camp_type) }} CAMP</x-ui.badge>
+                            <span class="text-xs font-medium text-[#53615D]">{{ $camp->start_date->format('M d, Y') }}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-[#182B28]">
+                            <a href="{{ route('camps.show', $camp->slug) }}" class="hover:text-[#063833]">{{ $camp->title }}</a>
+                        </h3>
+                        <p class="text-xs text-[#53615D]">{{ $camp->venue_name }} &bull; {{ $camp->city }}</p>
+                    </div>
+                    <x-slot:footer>
+                        <x-ui.button :href="route('camps.register', $camp->slug)" variant="primary" size="sm" class="w-full" icon="qr-code">Register &amp; Get QR Pass</x-ui.button>
+                    </x-slot:footer>
+                </x-ui.card>
+                @endforeach
+            </div>
+        </div>
+        @endif
+    </div>
+</section>
+
+<!-- 11. INTERNATIONAL SERVICES -->
+<section class="py-20 bg-[#063833] text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+            <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#C6A66B] border border-[#C6A66B]/40 px-3.5 py-1 rounded-full">
+                <i data-lucide="globe" aria-hidden="true" class="w-3.5 h-3.5"></i> MAXCARE INTERNATIONAL
+            </span>
+            <h2 class="mc-heading text-3xl sm:text-4xl font-extrabold text-white">Dedicated Care for Overseas Patients</h2>
+            <p class="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
+                Submit X-rays or clinical photos into our encrypted private vault before flying to Islamabad. Receive a clinician-verified quotation in USD, GBP, or AED within 48 hours—with airport transfer and stay coordination.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+                <a href="{{ route('international.enquire') }}" class="inline-flex items-center gap-2 bg-[#C6A66B] hover:bg-[#b59457] text-[#182B28] font-bold text-sm px-6 py-3.5 rounded-xl transition">Request International Quote</a>
+                <a href="{{ route('international.index') }}" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm px-6 py-3.5 rounded-xl transition">Explore Packages</a>
+            </div>
+        </div>
+        <div class="lg:col-span-5 grid grid-cols-2 gap-4 text-xs">
+            @foreach([
+                ['USD / GBP / AED', 'Locked multi-currency treatment quotations'],
+                ['48-Hour SLA', 'Remote specialist evaluation before travel'],
+                ['35 Min Transfer', 'Islamabad International Airport pickup desk'],
+                ['Private Vault', 'Encrypted OPG X-ray & care plan sharing'],
+            ] as [$h, $sub])
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-1">
+                <div class="mc-heading font-bold text-[#C6A66B] text-base">{{ $h }}</div>
+                <p class="text-white/75 leading-relaxed">{{ $sub }}</p>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<!-- 12. FAQs -->
+@if($faqs->isNotEmpty())
+<section class="py-20 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8" x-data="{ openIdx: 0 }">
+        <div class="text-center space-y-2">
+            <x-ui.badge variant="ivory">Patient Guidance</x-ui.badge>
+            <h2 class="text-3xl font-extrabold text-[#182B28]">Frequently Asked Questions</h2>
+        </div>
+        <div class="divide-y divide-[#E6E9E5] border border-[#E6E9E5] rounded-2xl bg-white overflow-hidden">
+            @foreach($faqs as $idx => $faq)
+            <div>
+                <button type="button" @click="openIdx = openIdx === {{ $idx }} ? null : {{ $idx }}" :aria-expanded="openIdx === {{ $idx }}" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#F7F5F0]/60 transition">
+                    <span class="font-bold text-sm text-[#182B28]">{{ $faq->question }}</span>
+                    <i data-lucide="chevron-down" aria-hidden="true" class="w-4 h-4 text-[#063833] shrink-0 transition-transform" :class="openIdx === {{ $idx }} ? 'rotate-180' : ''"></i>
+                </button>
+                <div x-show="openIdx === {{ $idx }}" x-cloak class="px-6 pb-5 text-sm text-[#53615D] leading-relaxed">
+                    {{ $faq->answer }}
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+<!-- 13. CONTACT SECTION -->
+<section class="py-20 bg-[#F7F5F0] border-t border-[#E6E9E5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-5 space-y-6">
+            <x-ui.badge variant="teal">Visit Rawalpindi HQ</x-ui.badge>
+            <h2 class="text-3xl font-extrabold text-[#182B28]">Schedule a Visit or Speak With Reception</h2>
+            <div class="space-y-3 text-sm">
+                <x-ui.card padding="p-4">
+                    <p class="text-xs font-bold uppercase text-[#8B6E36]">Address</p>
+                    <p class="text-[#182B28] font-medium mt-0.5">{{ $clinicAddress }}</p>
+                </x-ui.card>
+                <x-ui.card padding="p-4">
+                    <p class="text-xs font-bold uppercase text-[#8B6E36]">Verified Clinical Hours</p>
+                    <p class="text-[#182B28] font-semibold mt-0.5">{{ $openSummary }}</p>
+                    <p class="text-xs font-semibold text-[#A70000]">{{ $closedSummary }}</p>
+                </x-ui.card>
+                <x-ui.card padding="p-4">
+                    <p class="text-xs font-bold uppercase text-[#8B6E36]">Direct Desk</p>
+                    <p class="text-[#182B28] font-semibold mt-0.5">{{ $phoneMobile }} &bull; {{ $clinicEmail }}</p>
+                </x-ui.card>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <x-ui.button :href="route('contact.index')" variant="primary" icon="mail">Send Patient Enquiry</x-ui.button>
+                <x-ui.button href="https://wa.me/{{ $waDigits }}?text={{ rawurlencode('Hello Maxcare Clinics! I have a question.') }}" target="_blank" rel="noopener noreferrer" variant="whatsapp" icon="message-circle">WhatsApp Desk</x-ui.button>
+            </div>
+        </div>
+        <div class="lg:col-span-7 rounded-3xl overflow-hidden border border-[#E6E9E5] h-96 bg-white">
+            <iframe title="Maxcare Clinics Rawalpindi Map" src="{{ $clinicSettings['google_maps_embed'] ?? 'https://maps.google.com/maps?q=33.6331,73.0664&z=16&output=embed' }}" width="100%" height="100%" style="border:0;" loading="lazy"></iframe>
+        </div>
     </div>
 </section>
 @endsection
+
+@push('structured_data')
+@if($faqs->isNotEmpty())
+@php
+    $faqSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => $faqs->map(fn ($f) => [
+            '@type' => 'Question',
+            'name' => $f->question,
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f->answer],
+        ])->values()->all(),
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@endif
+@endpush

@@ -1,130 +1,129 @@
 @extends('layouts.admin')
 
-@section('title', 'Appointment Matrix & Patient Registers')
+@section('title', 'Appointment Matrix & Desk Walk-In Booking')
 
 @section('content')
-<div class="space-y-6">
-    
-    <!-- Top Filter Bar & Export -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-4 gap-4">
+<div class="space-y-6" x-data="{ walkInOpen: false }">
+
+    <x-ui.card padding="p-6" class="space-y-5">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[#E6E9E5] pb-4 gap-3">
             <div>
-                <h3 class="text-lg font-bold text-slate-900 font-heading">Appointments Directory</h3>
-                <p class="text-xs text-slate-500">Filter patient schedules, update statuses, or export daily registers to Excel/CSV.</p>
+                <h1 class="text-xl font-extrabold text-[#182B28]">Appointments Directory</h1>
+                <p class="text-xs text-[#53615D]">Filter by date, specialist, status, or patient MRN. CSV exports are formula-injection sanitized &amp; audit logged.</p>
             </div>
-            <a href="{{ route('admin.appointments.export', request()->query()) }}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-5 rounded-xl shadow-md transition flex items-center gap-2">
-                <i data-lucide="download" class="w-4 h-4"></i> Export to Excel/CSV
-            </a>
+            <div class="flex flex-wrap gap-2">
+                @can('appointments.create')
+                    <x-ui.button type="button" @click="walkInOpen = !walkInOpen" variant="primary" size="sm" icon="plus">Walk-In / Phone Booking</x-ui.button>
+                @endcan
+                @can('appointments.export_pii')
+                    <x-ui.button :href="route('admin.appointments.export', request()->query())" variant="secondary" size="sm" icon="download">Export Sanitized CSV</x-ui.button>
+                @endcan
+            </div>
         </div>
 
-        <form action="{{ route('admin.appointments.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Filter Date</label>
-                <input type="date" name="date" value="{{ request('date') }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+        <!-- Walk-In Creation Drawer -->
+        @can('appointments.create')
+        <form x-show="walkInOpen" x-cloak action="{{ route('admin.appointments.walkin') }}" method="POST" class="bg-[#F7F5F0] border border-[#E6E9E5] rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            @csrf
+            <input type="text" name="patient_name" required placeholder="Patient Full Name *" class="mc-control">
+            <input type="tel" name="patient_phone" required placeholder="Mobile (+92...) *" class="mc-control">
+            <input type="email" name="patient_email" placeholder="Email (Optional)" class="mc-control">
+            <select name="service_id" required class="mc-control">
+                <option value="">Select Procedure *</option>
+                @foreach($services as $srv) <option value="{{ $srv->id }}">{{ $srv->title }}</option> @endforeach
+            </select>
+            <select name="specialist_id" class="mc-control">
+                <option value="">Next Available Specialist</option>
+                @foreach($specialists as $sp) <option value="{{ $sp->id }}">{{ $sp->name }}</option> @endforeach
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+                <input type="date" name="appointment_date" value="{{ date('Y-m-d') }}" required class="mc-control">
+                <input type="time" name="appointment_time_slot" value="11:00" required class="mc-control">
             </div>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Status</label>
-                <select name="status" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
-                    <option value="">All Statuses</option>
-                    <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                    <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-                    <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Completed</option>
-                    <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                    <option value="no_show" {{ request('status') == 'no_show' ? 'selected' : '' }}>No Show</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Search Patient / Ref</label>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Name, Phone, or MCC-..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
-            </div>
-
-            <div class="flex items-end gap-2">
-                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-2 px-4 rounded-xl transition">Apply Filter</button>
-                <a href="{{ route('admin.appointments.index') }}" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs py-2.5 px-3 rounded-xl transition">Reset</a>
+            <div class="sm:col-span-3 flex justify-end gap-2">
+                <x-ui.button type="button" @click="walkInOpen = false" variant="ghost" size="sm">Cancel</x-ui.button>
+                <x-ui.button type="submit" variant="primary" size="sm" icon="check">Book &amp; Confirm Desk Slot</x-ui.button>
             </div>
         </form>
+        @endcan
+
+        <x-ui.search-box
+            :action="route('admin.appointments.index')"
+            name="search"
+            :value="request('search', '')"
+            label="Search Appointments"
+            placeholder="Name, Phone, MRN, Reference No..."
+            :resetUrl="route('admin.appointments.index')"
+        >
+            <x-slot:filters>
+                <div class="sm:w-40 space-y-1.5">
+                    <label for="f-date" class="block text-xs font-semibold uppercase tracking-wider text-[#182B28]">Date</label>
+                    <input id="f-date" type="date" name="date" value="{{ request('date') }}" class="mc-control">
+                </div>
+                <div class="sm:w-44 space-y-1.5">
+                    <label for="f-spec" class="block text-xs font-semibold uppercase tracking-wider text-[#182B28]">Specialist</label>
+                    <select id="f-spec" name="specialist_id" class="mc-control">
+                        <option value="">All Specialists</option>
+                        @foreach($specialists as $sp)
+                            <option value="{{ $sp->id }}" {{ request('specialist_id') == $sp->id ? 'selected' : '' }}>{{ $sp->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="sm:w-40 space-y-1.5">
+                    <label for="f-status" class="block text-xs font-semibold uppercase tracking-wider text-[#182B28]">Status</label>
+                    <select id="f-status" name="status" class="mc-control">
+                        <option value="">All Statuses</option>
+                        @foreach(['pending', 'confirmed', 'checked_in', 'in_progress', 'completed', 'cancelled', 'no_show'] as $st)
+                            <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ strtoupper(str_replace('_', ' ', $st)) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </x-slot:filters>
+        </x-ui.search-box>
+    </x-ui.card>
+
+    <div class="space-y-4">
+        <x-ui.table :headers="['Ref / MRN', 'Patient', 'Procedure', 'Specialist', 'Date & Time', 'Status', 'Update']">
+            @forelse($appointments as $apt)
+            @php
+                $bTone = match($apt->status) {
+                    'confirmed', 'completed', 'checked_in' => 'success',
+                    'pending', 'in_progress' => 'gold',
+                    'cancelled', 'no_show' => 'red',
+                    default => 'ivory',
+                };
+            @endphp
+            <tr class="hover:bg-[#F7F5F0]/60 transition">
+                <td class="py-3.5 px-4 font-mono text-xs">
+                    <strong class="text-[#063833]">{{ $apt->reference_no }}</strong>
+                    <div class="text-[#53615D]">{{ $apt->patient?->mrn }}</div>
+                </td>
+                <td class="py-3.5 px-4">
+                    <div class="font-semibold text-[#182B28]">{{ $apt->displayPatientName() }}</div>
+                    <div class="text-xs text-[#53615D]">{{ $apt->displayPatientPhone() }}</div>
+                </td>
+                <td class="py-3.5 px-4 text-xs font-medium text-[#182B28]">{{ $apt->service?->title ?? 'N/A' }}</td>
+                <td class="py-3.5 px-4 text-xs">{{ $apt->specialist?->name ?? 'Next Available' }}</td>
+                <td class="py-3.5 px-4 text-xs font-semibold text-[#182B28]">{{ date('M d, Y', strtotime($apt->appointment_date)) }} &bull; {{ date('g:i A', strtotime($apt->appointment_time_slot)) }}</td>
+                <td class="py-3.5 px-4"><x-ui.badge :variant="$bTone">{{ strtoupper(str_replace('_', ' ', $apt->status)) }}</x-ui.badge></td>
+                <td class="py-3.5 px-4">
+                    @can('appointments.update_status')
+                    <form action="{{ route('admin.appointments.status', $apt->id) }}" method="POST" class="inline-flex">
+                        @csrf
+                        <select name="status" onchange="this.form.submit()" aria-label="Update status for {{ $apt->reference_no }}" class="mc-control py-1.5 px-2.5 text-xs font-semibold">
+                            @foreach(['pending', 'confirmed', 'checked_in', 'in_progress', 'completed', 'cancelled', 'no_show'] as $st)
+                                <option value="{{ $st }}" {{ $apt->status === $st ? 'selected' : '' }}>{{ ucfirst(str_replace('_', ' ', $st)) }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                    @endcan
+                </td>
+            </tr>
+            @empty
+            <tr><td colspan="7" class="p-6"><x-ui.empty-state title="No Appointment Records Found" description="Adjust your filters or record a desk walk-in booking." /></td></tr>
+            @endforelse
+        </x-ui.table>
+        <x-ui.pagination :paginator="$appointments" />
     </div>
-
-    <!-- Appointments Table -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-slate-700">
-                <thead class="bg-slate-50 text-xs uppercase font-bold text-slate-500 border-b border-slate-200">
-                    <tr>
-                        <th class="py-3.5 px-4">Ref Code</th>
-                        <th class="py-3.5 px-4">Patient Info</th>
-                        <th class="py-3.5 px-4">Procedure</th>
-                        <th class="py-3.5 px-4">Doctor</th>
-                        <th class="py-3.5 px-4">Scheduled Date</th>
-                        <th class="py-3.5 px-4">Time Slot</th>
-                        <th class="py-3.5 px-4">Status</th>
-                        <th class="py-3.5 px-4 text-right">Update Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 font-medium">
-                    @forelse($appointments as $apt)
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-4 px-4 font-mono text-xs font-bold text-teal-700">
-                            {{ $apt->reference_no }}
-                        </td>
-                        <td class="py-4 px-4">
-                            <div class="font-bold text-slate-900">{{ $apt->patient_name }}</div>
-                            <div class="text-xs text-slate-500">{{ $apt->patient_phone }}</div>
-                            <div class="text-[11px] text-slate-400">{{ $apt->patient_email }}</div>
-                        </td>
-                        <td class="py-4 px-4 font-semibold text-slate-800">
-                            {{ $apt->service ? $apt->service->title : 'N/A' }}
-                        </td>
-                        <td class="py-4 px-4 text-slate-600 text-xs">
-                            {{ $apt->specialist ? $apt->specialist->name : 'Next Available' }}
-                        </td>
-                        <td class="py-4 px-4 text-slate-800 text-xs font-bold">
-                            {{ date('D, M d, Y', strtotime($apt->appointment_date)) }}
-                        </td>
-                        <td class="py-4 px-4 text-slate-900 font-bold text-xs">
-                            {{ date('h:i A', strtotime($apt->appointment_time_slot)) }}
-                        </td>
-                        <td class="py-4 px-4">
-                            @if($apt->status == 'confirmed')
-                                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">CONFIRMED</span>
-                            @elseif($apt->status == 'pending')
-                                <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">PENDING</span>
-                            @elseif($apt->status == 'completed')
-                                <span class="bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1 rounded-full">COMPLETED</span>
-                            @else
-                                <span class="bg-rose-100 text-rose-800 text-xs font-bold px-3 py-1 rounded-full">{{ strtoupper($apt->status) }}</span>
-                            @endif
-                        </td>
-                        <td class="py-4 px-4 text-right">
-                            <form action="{{ route('admin.appointments.status', $apt->id) }}" method="POST" class="inline-flex">
-                                @csrf
-                                <select name="status" onchange="this.form.submit()" class="bg-slate-100 border border-slate-300 text-xs font-bold rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-teal-500">
-                                    <option value="pending" {{ $apt->status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                    <option value="confirmed" {{ $apt->status == 'confirmed' ? 'selected' : '' }}>Confirm</option>
-                                    <option value="completed" {{ $apt->status == 'completed' ? 'selected' : '' }}>Complete</option>
-                                    <option value="cancelled" {{ $apt->status == 'cancelled' ? 'selected' : '' }}>Cancel</option>
-                                    <option value="no_show" {{ $apt->status == 'no_show' ? 'selected' : '' }}>No Show</option>
-                                </select>
-                            </form>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="8" class="py-12 text-center text-slate-400">
-                            No appointment records matching criteria.
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div class="p-4 border-t border-slate-100">
-            {{ $appointments->links() }}
-        </div>
-    </div>
-
 </div>
 @endsection

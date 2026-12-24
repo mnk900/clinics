@@ -10,28 +10,81 @@ class ClinicSetting extends Model
 {
     use HasFactory;
 
-    protected $guarded = [];
+    public const ALLOWED_KEYS = [
+        'phone_mobile',
+        'phone_whatsapp',
+        'phone_landline',
+        'clinic_email',
+        'email_primary',
+        'address_street',
+        'google_maps_embed',
+        'operating_hours_weekdays',
+        'operating_hours_sunday',
+        'site_logo',
+        'site_tagline',
+        'hero_badge',
+        'usd_to_pkr_rate',
+        'gbp_to_pkr_rate',
+        'aed_to_pkr_rate',
+        'sar_to_pkr_rate',
+        'robots_txt',
+    ];
 
-    /**
-     * Get setting value by key with cache support.
-     */
-    public static function getValue(string $key, ?string $default = null): ?string
+    protected $fillable = [
+        'key', 'label', 'value', 'group', 'type', 'is_public', 'updated_by',
+    ];
+
+    protected $casts = [
+        'is_public' => 'boolean',
+    ];
+
+    public static function allCached(): array
     {
-        return Cache::remember('clinic_setting_' . $key, 3600, function () use ($key, $default) {
-            $setting = self::where('key', $key)->first();
-            return $setting ? $setting->value : $default;
+        return Cache::remember('clinic_settings_all', 600, function () {
+            return self::query()->pluck('value', 'key')->toArray();
         });
     }
 
-    /**
-     * Set setting value by key and clear cache.
-     */
-    public static function setValue(string $key, ?string $value): void
+    public static function getValue(string $key, ?string $default = null): ?string
+    {
+        $all = self::allCached();
+        return array_key_exists($key, $all) && $all[$key] !== null && $all[$key] !== ''
+            ? (string) $all[$key]
+            : $default;
+    }
+
+    public static function setValue(string $key, ?string $value, ?int $updatedBy = null): void
     {
         self::updateOrCreate(
             ['key' => $key],
-            ['value' => $value]
+            array_filter([
+                'value' => $value,
+                'updated_by' => $updatedBy,
+            ], fn ($v) => $v !== null || $value === null)
         );
-        Cache::forget('clinic_setting_' . $key);
+        self::flushCache($key);
+    }
+
+    public static function flushCache(?string $key = null): void
+    {
+        Cache::forget('clinic_settings_all');
+        if ($key) {
+            Cache::forget('clinic_setting_' . $key);
+        }
+    }
+
+    /**
+     * Format WhatsApp number into clean digits-only string for wa.me links (no spaces, no double ++).
+     */
+    public static function whatsappDigits(?string $raw = null): string
+    {
+        $number = $raw ?? self::getValue('phone_whatsapp', '923000559132');
+        $digits = preg_replace('/\D+/', '', (string) $number) ?? '';
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        } elseif (str_starts_with($digits, '0') && strlen($digits) === 11) {
+            $digits = '92' . substr($digits, 1);
+        }
+        return $digits ?: '923000559132';
     }
 }

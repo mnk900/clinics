@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /scanner
+Disallow: /login
+Disallow: /design-preview
+
+Sitemap: https://maxcareclinics.pk/sitemap.xml

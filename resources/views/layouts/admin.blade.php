@@ -4,150 +4,309 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin Dashboard') | Maxcare Clinics Reception Desk</title>
-    
+    <title>@yield('title', 'Operations Desk') | Maxcare Clinics Platform</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        red: { 600: '#DC2626', 700: '#B91C1C', 800: '#991B1B', 900: '#7F1D1D' },
-                        rose: { 500: '#F43F5E', 600: '#E11D48', 700: '#BE123C' },
-                        emerald: { 500: '#10B981', 600: '#059669', 700: '#047857' },
+                        mc: {
+                            teal: '#063833',
+                            red: '#A70000',
+                            ivory: '#F7F5F0',
+                            gold: '#C6A66B',
+                            ink: '#182B28',
+                            body: '#53615D',
+                            border: '#E6E9E5',
+                            whatsapp: '#128C7E',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>[x-cloak] { display: none !important; }</style>
+    <link rel="stylesheet" href="{{ asset('css/maxcare-design-system.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
+    @stack('head')
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex">
+@php
+    $user = Auth::user();
+    $roleName = $user?->getRoleNames()->first() ?? 'Staff';
+    $initials = collect(explode(' ', trim($user?->name ?? 'S')))->map(fn ($p) => strtoupper(substr($p, 0, 1)))->take(2)->implode('');
+@endphp
+<body class="mc-theme bg-[#F7F5F0] text-[#53615D] font-sans antialiased min-h-screen flex"
+      x-data="{ sidebarOpen: false, collapsed: localStorage.getItem('mc_admin_collapsed') === '1' }"
+      x-init="$watch('collapsed', val => localStorage.setItem('mc_admin_collapsed', val ? '1' : '0'))">
 
-    <!-- Sidebar Navigation -->
-    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col min-h-screen shadow-xl border-r border-slate-800 flex-shrink-0">
-        <!-- Sidebar Header / Dynamic Logo -->
-        <div class="p-5 border-b border-slate-800 flex items-center gap-3">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-white rounded-xl p-1 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+    <!-- Mobile Overlay -->
+    <div x-show="sidebarOpen" @click="sidebarOpen = false" x-cloak class="fixed inset-0 bg-[#182B28]/55 z-40 lg:hidden"></div>
+
+    <!-- Collapsible Role-Scoped Clinical Operations Sidebar (#063833) -->
+    <aside :class="[
+                collapsed ? 'lg:w-20' : 'lg:w-64',
+                sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+           ]"
+           class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-[#063833] text-white/85 flex flex-col min-h-screen border-r border-white/10 flex-shrink-0 transition-all duration-200">
+
+        <!-- Brand & Collapse Toggle -->
+        <div class="h-16 px-4 border-b border-white/10 flex items-center justify-between gap-2">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 overflow-hidden">
+                <div class="w-9 h-9 bg-white rounded-xl p-1 flex items-center justify-center overflow-hidden shrink-0">
                     <img src="{{ asset(\App\Models\ClinicSetting::getValue('site_logo', 'images/logo.png')) }}" alt="Maxcare Clinics Logo" class="h-full w-full object-contain">
                 </div>
-                <div class="overflow-hidden">
-                    <h4 class="font-extrabold font-heading text-sm text-white tracking-tight leading-tight">MAXCARE <span class="text-rose-500">CLINICS</span></h4>
-                    <p class="text-[10px] text-slate-400 truncate">{{ \App\Models\ClinicSetting::getValue('site_tagline', 'Care Comes First, Confidence Follows.') }}</p>
+                <div x-show="!collapsed" class="overflow-hidden">
+                    <span class="mc-heading font-extrabold text-sm text-white tracking-tight block leading-tight">MAXCARE</span>
+                    <span class="text-[10px] text-[#C6A66B] font-semibold uppercase tracking-wider truncate block">Operations Desk</span>
                 </div>
             </a>
+            <button type="button" @click="collapsed = !collapsed" aria-label="Toggle sidebar width" class="hidden lg:inline-flex p-1.5 rounded-lg hover:bg-white/10 text-white/70 hover:text-white transition">
+                <i data-lucide="panel-left-close" aria-hidden="true" class="w-4 h-4" x-show="!collapsed"></i>
+                <i data-lucide="panel-left-open" aria-hidden="true" class="w-4 h-4" x-show="collapsed" x-cloak></i>
+            </button>
+            <button type="button" @click="sidebarOpen = false" aria-label="Close menu" class="lg:hidden text-white/70 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
 
-        <!-- Staff Role Info -->
-        <div class="px-6 py-4 bg-slate-800/50 border-b border-slate-800 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-full bg-red-700 text-white font-bold flex items-center justify-center text-sm">
-                {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
+        <!-- Active Staff Identity -->
+        <div class="px-4 py-3.5 bg-white/5 border-b border-white/10 flex items-center gap-3" :class="collapsed ? 'justify-center px-2' : ''">
+            <div class="w-9 h-9 rounded-full bg-[#C6A66B] text-[#182B28] font-extrabold flex items-center justify-center text-xs shrink-0">
+                {{ $initials }}
             </div>
-            <div class="overflow-hidden">
-                <h5 class="text-sm font-semibold text-white truncate">{{ Auth::user()->name ?? 'Staff User' }}</h5>
-                <p class="text-xs text-rose-400 font-medium">Rawalpindi Desk</p>
+            <div x-show="!collapsed" class="overflow-hidden">
+                <div class="text-xs font-bold text-white truncate">{{ $user?->name }}</div>
+                <div class="text-[11px] text-[#C6A66B] font-medium truncate">{{ $roleName }}</div>
             </div>
         </div>
 
-        <!-- Nav Links -->
-        <nav class="flex-1 px-4 py-6 space-y-1 text-sm font-medium">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.dashboard') ? 'bg-red-700 text-white shadow-md' : 'hover:bg-slate-800 text-slate-400 hover:text-white' }}">
-                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard Overview
+        <!-- Role-Specific Navigation -->
+        @php
+            $navClass = fn (bool $active) => $active
+                ? 'flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/15 text-white font-semibold transition'
+                : 'flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition';
+        @endphp
+        <nav aria-label="Admin Navigation" class="flex-1 px-2.5 py-4 space-y-1 text-xs font-medium overflow-y-auto">
+            @can('dashboard.view')
+            <a href="{{ route('admin.dashboard') }}" title="Dashboard" class="{{ $navClass(request()->routeIs('admin.dashboard')) }}">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.dashboard') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Dashboard</span>
             </a>
+            @endcan
 
-            <a href="{{ route('admin.appointments.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.appointments.*') ? 'bg-red-700 text-white shadow-md' : 'hover:bg-slate-800 text-slate-400 hover:text-white' }}">
-                <i data-lucide="calendar" class="w-5 h-5"></i> Appointment Queue
+            @can('appointments.view')
+            <a href="{{ route('admin.appointments.index') }}" title="Local Appointments" class="{{ $navClass(request()->routeIs('admin.appointments.*')) }}">
+                <i data-lucide="calendar" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.appointments.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Local Appointments</span>
             </a>
+            @endcan
 
-            <a href="{{ route('admin.blocked-slots.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.blocked-slots.*') ? 'bg-red-700 text-white shadow-md' : 'hover:bg-slate-800 text-slate-400 hover:text-white' }}">
-                <i data-lucide="shield-alert" class="w-5 h-5"></i> Schedule Lockouts
+            @can('appointments.blocked_slots.manage')
+            <a href="{{ route('admin.blocked-slots.index') }}" title="Schedule Lockouts" class="{{ $navClass(request()->routeIs('admin.blocked-slots.*')) }}">
+                <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.blocked-slots.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Schedule Lockouts</span>
             </a>
+            @endcan
 
-            <div class="pt-6 pb-2 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Content & Settings</div>
-
-            <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.settings.*') ? 'bg-red-700 text-white shadow-md' : 'hover:bg-slate-800 text-slate-400 hover:text-white' }}">
-                <i data-lucide="sliders" class="w-5 h-5"></i> Brand & Settings
+            @can('patients.identity.view')
+            <a href="{{ route('admin.patients.index') }}" title="Patients & Records" class="{{ $navClass(request()->routeIs('admin.patients.*')) }}">
+                <i data-lucide="users" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.patients.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Patients &amp; Records</span>
             </a>
+            @endcan
 
-            <a href="{{ route('admin.services.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.services.*') ? 'bg-red-700 text-white shadow-md' : 'hover:bg-slate-800 text-slate-400 hover:text-white' }}">
-                <i data-lucide="activity" class="w-5 h-5"></i> Treatments & Services
+            @can('crm.enquiries.view_followup')
+            <a href="{{ route('admin.enquiries.index') }}" title="Patient Enquiry CRM" class="{{ $navClass(request()->routeIs('admin.enquiries.*')) }}">
+                <i data-lucide="inbox" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.enquiries.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Patient Enquiry CRM</span>
             </a>
+            @endcan
 
-            <a href="{{ route('admin.doctors.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.doctors.*') ? 'bg-red-700 text-white shadow-md' : 'hover:bg-slate-800 text-slate-400 hover:text-white' }}">
-                <i data-lucide="user-check" class="w-5 h-5"></i> Doctors & Specialists
+            @can('international.cases.view_manage')
+            <a href="{{ route('admin.international.index') }}" title="International & Quotes" class="{{ $navClass(request()->routeIs('admin.international.*')) }}">
+                <i data-lucide="globe" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.international.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">International &amp; Quotes</span>
             </a>
+            @endcan
 
-            <a href="{{ route('admin.gallery.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition {{ request()->routeIs('admin.gallery.*') ? 'bg-red-700 text-white shadow-md' : 'hover:bg-slate-800 text-slate-400 hover:text-white' }}">
-                <i data-lucide="images" class="w-5 h-5"></i> Before/After Cases
+            @if($user->can('camps.manage') || $user->can('camps.registrations.view'))
+            <a href="{{ route('admin.camps.index') }}" title="Medical Camps" class="{{ $navClass(request()->routeIs('admin.camps.*')) }}">
+                <i data-lucide="tent" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.camps.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Medical Camps</span>
             </a>
+            @endif
+
+            @can('qr.scan')
+            <a href="{{ route('scanner.index') }}" title="QR Check-In Scanner" class="{{ $navClass(request()->routeIs('scanner.*')) }}">
+                <i data-lucide="qr-code" class="w-4 h-4 shrink-0 {{ request()->routeIs('scanner.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">QR Check-In Scanner</span>
+            </a>
+            @endcan
+
+            @if($user->canAny(['catalog.services.draft', 'doctors.profiles.manage', 'gallery.draft', 'cms.pages.draft', 'notifications.templates.manage', 'notifications.logs.view', 'reports.operational_aggregated', 'reports.marketing_utm_funnels']))
+            <div x-show="!collapsed" class="pt-4 pb-1 px-3 text-[10px] font-bold text-white/45 uppercase tracking-wider">Website &amp; Clinical CMS</div>
+            <div x-show="collapsed" x-cloak class="my-2 border-t border-white/10"></div>
+            @endif
+
+            @if($user->canAny(['catalog.services.draft', 'catalog.services.publish', 'content.verify_clinical']))
+            <a href="{{ route('admin.services.index') }}" title="Treatments & Pricing" class="{{ $navClass(request()->routeIs('admin.services.*')) }}">
+                <i data-lucide="activity" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.services.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Treatments &amp; Pricing</span>
+            </a>
+            @endif
+
+            @can('doctors.profiles.manage')
+            <a href="{{ route('admin.doctors.index') }}" title="Doctors & Specialists" class="{{ $navClass(request()->routeIs('admin.doctors.*')) }}">
+                <i data-lucide="user-check" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.doctors.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Doctors &amp; Specialists</span>
+            </a>
+            @endcan
+
+            @if($user->canAny(['gallery.draft', 'gallery.publish', 'content.verify_clinical']))
+            <a href="{{ route('admin.gallery.index') }}" title="Transformations" class="{{ $navClass(request()->routeIs('admin.gallery.*')) }}">
+                <i data-lucide="images" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.gallery.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Transformations</span>
+            </a>
+            @endif
+
+            @if($user->canAny(['cms.pages.draft', 'cms.pages.publish', 'catalog.categories.manage', 'testimonials.moderate', 'seo.manage']))
+            <a href="{{ route('admin.cms.index') }}" title="Pages, FAQs & Reviews" class="{{ $navClass(request()->routeIs('admin.cms.*')) }}">
+                <i data-lucide="file-text" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.cms.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Pages, FAQs &amp; Reviews</span>
+            </a>
+            @endif
+
+            @if($user->canAny(['notifications.templates.manage', 'notifications.logs.view']))
+            <a href="{{ route('admin.notifications.index') }}" title="Notifications" class="{{ $navClass(request()->routeIs('admin.notifications.*')) }}">
+                <i data-lucide="bell" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.notifications.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Notifications</span>
+            </a>
+            @endif
+
+            @if($user->canAny(['reports.operational_aggregated', 'reports.marketing_utm_funnels']))
+            <a href="{{ route('admin.reports.index') }}" title="Reporting & Analytics" class="{{ $navClass(request()->routeIs('admin.reports.*')) }}">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.reports.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Reporting &amp; Analytics</span>
+            </a>
+            @endif
+
+            @if($user->canAny(['settings.branding_hours.manage', 'settings.system.manage', 'users.roles.manage', 'audit_logs.view']))
+            <div x-show="!collapsed" class="pt-4 pb-1 px-3 text-[10px] font-bold text-white/45 uppercase tracking-wider">Governance &amp; Security</div>
+            <div x-show="collapsed" x-cloak class="my-2 border-t border-white/10"></div>
+            @endif
+
+            @if($user->canAny(['settings.branding_hours.manage', 'settings.system.manage']))
+            <a href="{{ route('admin.settings.index') }}" title="Settings & Clinic Hours" class="{{ $navClass(request()->routeIs('admin.settings.*')) }}">
+                <i data-lucide="sliders" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.settings.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Settings &amp; Clinic Hours</span>
+            </a>
+            @endif
+
+            @can('users.roles.manage')
+            <a href="{{ route('admin.users.index') }}" title="Users & 10-Role RBAC" class="{{ $navClass(request()->routeIs('admin.users.*')) }}">
+                <i data-lucide="key-round" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.users.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Users &amp; 10-Role RBAC</span>
+            </a>
+            @endcan
+
+            @can('audit_logs.view')
+            <a href="{{ route('admin.audit-logs.index') }}" title="Immutable Audit Logs" class="{{ $navClass(request()->routeIs('admin.audit-logs.*')) }}">
+                <i data-lucide="scroll-text" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.audit-logs.*') ? 'text-[#C6A66B]' : '' }}"></i>
+                <span x-show="!collapsed" class="truncate">Immutable Audit Logs</span>
+            </a>
+            @endcan
         </nav>
 
-        <!-- Sidebar Footer / Logout -->
-        <div class="p-4 border-t border-slate-800">
-            <a href="{{ route('home') }}" target="_blank" class="flex items-center gap-2 text-xs text-slate-400 hover:text-rose-400 py-2 px-3 mb-2 transition">
-                <i data-lucide="external-link" class="w-4 h-4"></i> View Live Portal
+        <!-- Sidebar Footer -->
+        <div class="p-3 border-t border-white/10 space-y-2">
+            <a href="{{ route('home') }}" target="_blank" title="View Live Website" class="flex items-center justify-center lg:justify-start gap-2 text-xs text-white/75 hover:text-[#C6A66B] py-2 px-3 rounded-xl hover:bg-white/5 transition">
+                <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
+                <span x-show="!collapsed">View Live Website</span>
             </a>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-rose-900 text-rose-300 font-medium text-xs py-2.5 rounded-lg transition">
-                    <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                <button type="submit" title="Sign Out" class="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-[#A70000] text-white font-semibold text-xs py-2.5 px-3 rounded-xl transition">
+                    <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+                    <span x-show="!collapsed">Sign Out</span>
                 </button>
             </form>
         </div>
     </aside>
 
-    <!-- Main Admin Body -->
-    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        
-        <!-- Top Navbar -->
-        <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between shadow-sm">
-            <h2 class="text-xl font-bold text-slate-900 font-heading">@yield('title', 'Admin Dashboard')</h2>
-            <div class="flex items-center gap-4 text-xs font-semibold text-slate-500">
-                <span class="bg-red-50 text-red-800 px-3 py-1 rounded-full border border-red-200 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span> Rawalpindi Main Branch
-                </span>
-                <span>{{ date('l, M d, Y') }}</span>
+    <!-- Main Admin Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="h-16 bg-white border-b border-[#E6E9E5] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" @click="sidebarOpen = true" aria-label="Open sidebar" class="lg:hidden p-2 rounded-xl border border-[#E6E9E5] text-[#182B28] hover:bg-[#F7F5F0]">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="min-w-0">
+                    <x-ui.breadcrumb :items="[
+                        ['label' => 'Operations', 'url' => route('admin.dashboard')],
+                        ['label' => trim($__env->yieldContent('title', 'Dashboard'))],
+                    ]" />
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+                <x-ui.badge variant="ivory" class="hidden sm:inline-flex">
+                    <span class="w-2 h-2 rounded-full bg-[#063833]"></span> Rawalpindi HQ
+                </x-ui.badge>
+                <span class="hidden md:inline text-xs font-medium text-[#53615D]">{{ now()->format('D, M d, Y') }}</span>
+
+                <x-ui.dropdown>
+                    <x-slot:trigger>
+                        <button type="button" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-[#E6E9E5] hover:bg-[#F7F5F0] transition">
+                            <span class="w-7 h-7 rounded-full bg-[#063833] text-white text-xs font-bold flex items-center justify-center">{{ $initials }}</span>
+                            <span class="text-xs font-semibold text-[#182B28] hidden sm:inline max-w-[120px] truncate">{{ $user?->name }}</span>
+                            <i data-lucide="chevron-down" aria-hidden="true" class="w-3.5 h-3.5 text-[#53615D]"></i>
+                        </button>
+                    </x-slot:trigger>
+                    <div class="px-4 py-2 border-b border-[#E6E9E5]">
+                        <div class="text-xs font-bold text-[#182B28]">{{ $user?->name }}</div>
+                        <div class="text-[11px] text-[#8B6E36]">{{ $roleName }}</div>
+                    </div>
+                    <a href="{{ route('home') }}" target="_blank" class="block px-4 py-2 hover:bg-[#F7F5F0]">Public Website</a>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="w-full text-left px-4 py-2 text-[#A70000] hover:bg-[#FDF2F2] font-semibold">Sign Out</button>
+                    </form>
+                </x-ui.dropdown>
             </div>
         </header>
 
-        <!-- Flash Messages -->
-        <div class="px-8 pt-6">
-            @if (session('success'))
-                <div class="bg-emerald-50 border-l-4 border-emerald-500 text-emerald-900 p-4 rounded-lg shadow-sm flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
-                        <span class="font-medium text-sm">{{ session('success') }}</span>
-                    </div>
-                </div>
-            @endif
+        <x-ui.toast />
 
+        <div class="px-4 sm:px-8 pt-6 space-y-3">
+            @if (session('success'))
+                <x-ui.alert variant="success" title="Saved" :dismissible="true">{{ session('success') }}</x-ui.alert>
+            @endif
+            @if (session('error'))
+                <x-ui.alert variant="danger" title="Action Blocked" :dismissible="true">{{ session('error') }}</x-ui.alert>
+            @endif
             @if ($errors->any())
-                <div class="bg-rose-50 border-l-4 border-rose-500 text-rose-900 p-4 rounded-lg shadow-sm">
-                    <div class="flex items-center gap-3 mb-2">
-                        <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i>
-                        <span class="font-bold text-sm">Please resolve the following errors:</span>
-                    </div>
-                    <ul class="list-disc pl-9 text-xs space-y-1">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+                <x-ui.alert variant="danger" title="Please resolve the following">
+                    @foreach ($errors->all() as $error) <div>&bull; {{ $error }}</div> @endforeach
+                </x-ui.alert>
             @endif
         </div>
 
-        <!-- Content Area -->
-        <main class="p-8 flex-1">
+        <main class="p-4 sm:p-8 flex-1">
             @yield('content')
         </main>
-
     </div>
 
     <script>
-        lucide.createIcons();
+        if (window.lucide) { lucide.createIcons(); }
     </script>
+    @stack('scripts')
 </body>
 </html>

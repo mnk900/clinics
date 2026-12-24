@@ -3,156 +3,149 @@
 @section('title', 'Book Priority Consultation | Maxcare Clinics Rawalpindi')
 
 @section('content')
-<div class="py-16 bg-slate-950 text-white min-h-[85vh] flex items-center justify-center relative overflow-hidden border-b border-slate-900" 
-     x-data="bookingEngine()">
-    
-    <!-- Background accents -->
-    <div class="absolute -top-40 -left-40 w-96 h-96 bg-red-700/10 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-rose-600/10 rounded-full blur-3xl pointer-events-none"></div>
+@php
+    $openSummary = $clinicHoursSummary['open_summary'] ?? 'Saturday – Thursday: 10:00 AM – 10:00 PM';
+    $closedSummary = $clinicHoursSummary['closed_summary'] ?? 'Friday: Closed';
+    $allSpecialistsJs = $specialists->map(fn ($d) => [
+        'id' => $d->id,
+        'name' => $d->name,
+        'title' => $d->title,
+        'avatar' => asset($d->avatar_path ?? 'images/doctors/dr-farhan.svg'),
+        'service_ids' => $d->services->pluck('id')->values()->all(),
+    ])->values()->all();
+@endphp
 
-    <div class="max-w-4xl w-full mx-auto px-4 relative z-10">
-        
-        <!-- Header badge -->
-        <div class="text-center mb-10 space-y-3">
-            <span class="inline-block text-xs font-bold text-rose-400 bg-rose-950 border border-rose-900 px-4 py-1.5 rounded-full uppercase tracking-widest">
-                Priority Appointment Engine
-            </span>
-            <h1 class="text-3xl sm:text-4xl font-extrabold font-heading text-white">
-                Schedule Your Private Consultation
-            </h1>
-            <p class="text-slate-400 text-sm max-w-lg mx-auto">
-                Rawalpindi Branch: Mon – Sat 10:00 AM – 8:00 PM. No long waits.
+<section class="py-12 lg:py-16 bg-[#F7F5F0] min-h-[85vh]" x-data="bookingEngine()">
+    <div class="max-w-4xl w-full mx-auto px-4 sm:px-6 space-y-8">
+
+        <div class="text-center space-y-3">
+            <x-ui.badge variant="gold">Priority Appointment Engine</x-ui.badge>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#182B28]">Schedule Your Private Consultation</h1>
+            <p class="text-[#53615D] text-sm max-w-lg mx-auto">
+                Rawalpindi Branch: <strong class="text-[#182B28]">{{ $openSummary }}</strong> &bull; <span class="text-[#A70000] font-semibold">{{ $closedSummary }}</span>
             </p>
         </div>
 
         <!-- Step Indicator Bar -->
-        <div class="bg-slate-900/90 backdrop-blur-md rounded-2xl p-4 mb-8 border border-slate-800 flex justify-between items-center text-xs font-semibold text-slate-400">
-            <div class="flex items-center gap-2" :class="step >= 1 ? 'text-rose-400 font-bold' : ''">
-                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs" :class="step >= 1 ? 'bg-red-700 text-white font-bold' : 'bg-slate-800'">1</span>
-                <span class="hidden sm:inline">Procedure</span>
-            </div>
-            <div class="w-8 h-0.5 bg-slate-800"></div>
-            <div class="flex items-center gap-2" :class="step >= 2 ? 'text-rose-400 font-bold' : ''">
-                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs" :class="step >= 2 ? 'bg-red-700 text-white font-bold' : 'bg-slate-800'">2</span>
-                <span class="hidden sm:inline">Doctor</span>
-            </div>
-            <div class="w-8 h-0.5 bg-slate-800"></div>
-            <div class="flex items-center gap-2" :class="step >= 3 ? 'text-rose-400 font-bold' : ''">
-                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs" :class="step >= 3 ? 'bg-red-700 text-white font-bold' : 'bg-slate-800'">3</span>
-                <span class="hidden sm:inline">Date & Slot</span>
-            </div>
-            <div class="w-8 h-0.5 bg-slate-800"></div>
-            <div class="flex items-center gap-2" :class="step >= 4 ? 'text-rose-400 font-bold' : ''">
-                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs" :class="step >= 4 ? 'bg-red-700 text-white font-bold' : 'bg-slate-800'">4</span>
-                <span class="hidden sm:inline">Patient Info</span>
-            </div>
+        <div class="bg-white rounded-2xl p-4 border border-[#E6E9E5] flex justify-between items-center text-xs font-semibold text-[#53615D]">
+            @foreach([1 => 'Procedure', 2 => 'Specialist', 3 => 'Date & Slot', 4 => 'Patient Info'] as $num => $label)
+                <div class="flex items-center gap-2" :class="step >= {{ $num }} ? 'text-[#063833] font-bold' : ''">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs transition"
+                          :class="step >= {{ $num }} ? 'bg-[#063833] text-white font-bold' : 'bg-[#F7F5F0] text-[#53615D] border border-[#E6E9E5]'">{{ $num }}</span>
+                    <span class="hidden sm:inline">{{ $label }}</span>
+                </div>
+                @if($num < 4)
+                    <div class="flex-1 mx-2 sm:mx-4 h-px bg-[#E6E9E5]"></div>
+                @endif
+            @endforeach
         </div>
 
-        <!-- Main Form Card -->
-        <div class="bg-slate-900/95 backdrop-blur-xl rounded-3xl p-8 border border-slate-800 shadow-2xl">
-            
-            <!-- Error Banner -->
-            <div x-show="errorMessage" x-cloak class="mb-6 p-4 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-200 text-sm font-medium flex items-center gap-3">
-                <i data-lucide="alert-circle" class="w-5 h-5 text-rose-400 flex-shrink-0"></i>
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E6E9E5] shadow-[0_8px_24px_rgba(6,56,51,0.06)]">
+
+            <div x-show="errorMessage" x-cloak role="alert" class="mb-6 p-4 rounded-xl bg-[#FDF2F2] border border-[#A70000]/25 text-[#860000] text-sm font-medium flex items-center gap-3">
+                <i data-lucide="alert-circle" aria-hidden="true" class="w-5 h-5 text-[#A70000] shrink-0"></i>
                 <span x-text="errorMessage"></span>
             </div>
 
-            <!-- STEP 1: Select Procedure / Service -->
-            <div x-show="step === 1" space-y-6">
-                <h3 class="text-xl font-bold font-heading text-white mb-4">Step 1: Choose Medical Service</h3>
+            <!-- STEP 1: Procedure -->
+            <div x-show="step === 1" class="space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold text-[#182B28]">Step 1: Choose Medical Procedure</h2>
+                    <p class="text-xs text-[#53615D] mt-1">Select a clinical treatment so we can reserve the exact procedure duration.</p>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($categories as $cat)
                         @foreach($cat->services as $srv)
-                        <div @click="selectedService = {{ $srv->id }}; selectedServiceName = '{{ $srv->title }}'; selectedCategoryName = '{{ $cat->title }}'"
-                             class="p-5 rounded-2xl border transition cursor-pointer flex flex-col justify-between"
-                             :class="selectedService === {{ $srv->id }} ? 'bg-red-950/80 border-red-600 ring-2 ring-red-600' : 'bg-slate-950 border-slate-800 hover:border-slate-700'">
+                        <button type="button"
+                             @click="selectService({{ $srv->id }}, @js($srv->title), @js($cat->title), {{ $srv->duration_minutes }})"
+                             class="text-left p-5 rounded-2xl border transition cursor-pointer flex flex-col justify-between"
+                             :class="selectedService === {{ $srv->id }} ? 'bg-[#EBF2F1] border-[#063833] ring-2 ring-[#063833]/25' : 'bg-white border-[#E6E9E5] hover:border-[#063833]/50 hover:bg-[#F7F5F0]/50'">
                             <div>
-                                <span class="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-slate-800 text-rose-400">
-                                    {{ $cat->title }}
-                                </span>
-                                <h4 class="text-base font-bold text-white mt-2">{{ $srv->title }}</h4>
-                                <p class="text-xs text-slate-400 mt-1 line-clamp-2">{{ $srv->short_description }}</p>
+                                <span class="inline-block text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full bg-[#F7F5F0] text-[#8B6E36] border border-[#E6E9E5]">{{ $cat->title }}</span>
+                                <h3 class="text-base font-bold text-[#182B28] mt-2">{{ $srv->title }}</h3>
+                                <p class="text-xs text-[#53615D] mt-1 line-clamp-2">{{ $srv->short_description }}</p>
                             </div>
-                            <div class="mt-4 pt-3 border-t border-slate-800/80 flex justify-between items-center text-xs font-semibold">
-                                <span class="text-slate-400">Duration: {{ $srv->duration_minutes }}m</span>
-                                <span class="text-rose-400 font-bold">PKR {{ number_format($srv->starting_price ?? 0) }}</span>
+                            <div class="mt-4 pt-3 border-t border-[#E6E9E5] flex justify-between items-center text-xs font-semibold">
+                                <span class="text-[#53615D]">Duration: {{ $srv->duration_minutes }}m</span>
+                                <span class="text-[#063833] font-bold">{{ $srv->formattedPrice() }}</span>
                             </div>
-                        </div>
+                        </button>
                         @endforeach
                     @endforeach
                 </div>
-                <div class="mt-8 flex justify-end">
-                    <button @click="if(selectedService) step = 2; else errorMessage = 'Please select a procedure to continue.'" 
-                            class="bg-red-700 hover:bg-red-800 text-white font-bold px-8 py-3 rounded-xl transition flex items-center gap-2">
-                        <span>Continue to Specialist</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </button>
+                <div class="pt-4 flex justify-end">
+                    <x-ui.button type="button" @click="if(selectedService) { errorMessage = ''; step = 2; } else { errorMessage = 'Please select a procedure to continue.'; }" variant="primary" size="lg" icon="arrow-right">
+                        Continue to Specialist
+                    </x-ui.button>
                 </div>
             </div>
 
-            <!-- STEP 2: Select Specialist -->
+            <!-- STEP 2: Specialist (Filtered by Procedure) -->
             <div x-show="step === 2" x-cloak class="space-y-6">
-                <h3 class="text-xl font-bold font-heading text-white mb-4">Step 2: Choose Doctor / Specialist</h3>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Option: Next Available Specialist -->
-                    <div @click="selectedSpecialist = null; selectedSpecialistName = 'Next Available Specialist'"
-                         class="p-6 rounded-2xl border transition cursor-pointer text-center flex flex-col items-center justify-center space-y-3"
-                         :class="selectedSpecialist === null ? 'bg-red-950/80 border-red-600 ring-2 ring-red-600' : 'bg-slate-950 border-slate-800 hover:border-slate-700'">
-                        <div class="w-16 h-16 rounded-full bg-slate-800 text-rose-400 flex items-center justify-center">
-                            <i data-lucide="sparkles" class="w-8 h-8"></i>
-                        </div>
-                        <h4 class="font-bold text-white text-base">Next Available Specialist</h4>
-                        <p class="text-xs text-slate-400">First available doctor for your chosen time slot</p>
-                    </div>
-
-                    @foreach($specialists as $doc)
-                    <div @click="selectedSpecialist = {{ $doc->id }}; selectedSpecialistName = '{{ $doc->name }}'"
-                         class="p-6 rounded-2xl border transition cursor-pointer text-center space-y-3"
-                         :class="selectedSpecialist === {{ $doc->id }} ? 'bg-red-950/80 border-red-600 ring-2 ring-red-600' : 'bg-slate-950 border-slate-800 hover:border-slate-700'">
-                        <img src="{{ asset($doc->avatar_path ?? 'images/doctors/dr-farhan.svg') }}" class="w-16 h-16 mx-auto rounded-full object-cover border-2 border-slate-700">
-                        <h4 class="font-bold text-white text-base">{{ $doc->name }}</h4>
-                        <p class="text-xs text-rose-400 font-medium">{{ $doc->title }}</p>
-                    </div>
-                    @endforeach
+                <div>
+                    <h2 class="text-xl font-bold text-[#182B28]">Step 2: Choose Specialist</h2>
+                    <p class="text-xs text-[#53615D] mt-1">Showing clinicians qualified for <strong class="text-[#182B28]" x-text="selectedServiceName"></strong>.</p>
                 </div>
 
-                <div class="mt-8 flex justify-between">
-                    <button @click="step = 1" class="bg-slate-800 hover:bg-slate-700 text-white font-medium px-6 py-3 rounded-xl transition">Back</button>
-                    <button @click="step = 3; fetchSlots()" class="bg-red-700 hover:bg-red-800 text-white font-bold px-8 py-3 rounded-xl transition flex items-center gap-2">
-                        <span>Select Date & Time</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button type="button" @click="selectedSpecialist = null; selectedSpecialistName = 'Next Available Specialist'; errorMessage = ''"
+                         class="p-6 rounded-2xl border transition cursor-pointer text-center flex flex-col items-center justify-center space-y-3"
+                         :class="selectedSpecialist === null ? 'bg-[#EBF2F1] border-[#063833] ring-2 ring-[#063833]/25' : 'bg-white border-[#E6E9E5] hover:border-[#063833]/50'">
+                        <div class="w-16 h-16 rounded-full bg-[#F7F5F0] border border-[#E6E9E5] text-[#063833] flex items-center justify-center">
+                            <i data-lucide="sparkles" aria-hidden="true" class="w-7 h-7"></i>
+                        </div>
+                        <span class="font-bold text-[#182B28] text-sm">Next Available Specialist</span>
+                        <span class="text-xs text-[#53615D]">First available accredited clinician</span>
                     </button>
+
+                    <template x-for="doc in filteredSpecialists()" :key="doc.id">
+                        <button type="button" @click="selectedSpecialist = doc.id; selectedSpecialistName = doc.name; errorMessage = ''"
+                             class="p-6 rounded-2xl border transition cursor-pointer text-center space-y-3"
+                             :class="selectedSpecialist === doc.id ? 'bg-[#EBF2F1] border-[#063833] ring-2 ring-[#063833]/25' : 'bg-white border-[#E6E9E5] hover:border-[#063833]/50'">
+                            <img :src="doc.avatar" :alt="doc.name" class="w-16 h-16 mx-auto rounded-full object-cover object-top border-2 border-[#C6A66B]/50 bg-[#F7F5F0]">
+                            <span class="block font-bold text-[#182B28] text-sm" x-text="doc.name"></span>
+                            <span class="block text-xs text-[#063833] font-medium" x-text="doc.title"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <div class="pt-4 flex justify-between">
+                    <x-ui.button type="button" @click="step = 1" variant="secondary">Back</x-ui.button>
+                    <x-ui.button type="button" @click="step = 3; fetchSlots()" variant="primary" size="lg" icon="arrow-right">
+                        Select Date &amp; Time
+                    </x-ui.button>
                 </div>
             </div>
 
-            <!-- STEP 3: Date & Slot Selector -->
+            <!-- STEP 3: Date & Duration-Safe Slot Selector -->
             <div x-show="step === 3" x-cloak class="space-y-6">
-                <h3 class="text-xl font-bold font-heading text-white mb-4">Step 3: Select Date & 30-Min Time Slot</h3>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E9E5] pb-4">
+                    <h2 class="text-xl font-bold text-[#182B28]">Step 3: Select Date &amp; Available Slot</h2>
+                    <span class="text-xs font-semibold text-[#063833] bg-[#EBF2F1] px-3 py-1 rounded-full" x-text="selectedServiceName + ' (' + selectedDuration + ' mins)'"></span>
+                </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
                     <div class="md:col-span-5 space-y-2">
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider">Date</label>
-                        <input type="date" min="{{ date('Y-m-d') }}" x-model="appointmentDate" @change="fetchSlots()" 
-                               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-red-600 outline-none">
-                        <p class="text-xs text-slate-400">Strictly Mon – Sat (10 AM – 8 PM). Sundays Closed.</p>
+                        <label for="booking-date" class="block text-xs font-semibold text-[#182B28]">Appointment Date</label>
+                        <input id="booking-date" type="date" min="{{ date('Y-m-d') }}" x-model="appointmentDate" @change="selectedSlot = ''; fetchSlots()" class="mc-control">
+                        <p class="text-xs text-[#53615D]">{{ $openSummary }} &bull; {{ $closedSummary }}</p>
                     </div>
 
                     <div class="md:col-span-7 space-y-2">
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider">Available Time Slots</label>
+                        <span class="block text-xs font-semibold text-[#182B28]">Live Available Time Slots</span>
 
-                        <div x-show="loadingSlots" class="p-8 text-center text-slate-400 text-sm">
-                            <span class="inline-block animate-spin mr-2">⏳</span> Checking live schedule...
+                        <div x-show="loadingSlots" class="p-8 text-center text-[#53615D] text-sm flex items-center justify-center gap-2">
+                            <x-ui.spinner label="Checking live clinic schedule..." />
                         </div>
 
-                        <div x-show="!loadingSlots && slotReason" class="p-4 rounded-xl bg-amber-950/80 border border-amber-800 text-amber-200 text-xs leading-relaxed" x-text="slotReason"></div>
+                        <div x-show="!loadingSlots && slotReason" class="p-4 rounded-xl bg-[#FFFBEB] border border-[#C6A66B]/50 text-[#92400E] text-xs leading-relaxed" x-text="slotReason"></div>
 
-                        <div x-show="!loadingSlots && availableSlots.length > 0" class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
+                        <div x-show="!loadingSlots && availableSlots.length > 0" class="grid grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
                             <template x-for="slot in availableSlots" :key="slot.value">
-                                <button type="button" 
-                                        @click="if(slot.is_available) selectedSlot = slot.value"
+                                <button type="button"
+                                        @click="if(slot.is_available) { selectedSlot = slot.value; errorMessage = ''; }"
                                         :disabled="!slot.is_available"
-                                        :class="selectedSlot === slot.value ? 'bg-red-700 text-white font-bold border-red-500 shadow' : (slot.is_available ? 'bg-slate-950 text-slate-200 border-slate-800 hover:border-red-600' : 'bg-slate-950 text-slate-600 border-slate-900 cursor-not-allowed line-through')"
+                                        :class="selectedSlot === slot.value ? 'bg-[#063833] text-white font-bold border-[#063833]' : (slot.is_available ? 'bg-white text-[#182B28] border-[#E6E9E5] hover:border-[#063833]' : 'bg-[#F7F5F0] text-[#9aa7a3] border-[#E6E9E5] cursor-not-allowed line-through')"
                                         class="py-2.5 px-3 rounded-xl border text-xs font-semibold transition text-center"
                                         x-text="slot.label">
                                 </button>
@@ -161,117 +154,146 @@
                     </div>
                 </div>
 
-                <div class="mt-8 flex justify-between">
-                    <button @click="step = 2" class="bg-slate-800 hover:bg-slate-700 text-white font-medium px-6 py-3 rounded-xl transition">Back</button>
-                    <button @click="if(selectedSlot) step = 4; else errorMessage = 'Please select an available time slot.'" 
-                            class="bg-red-700 hover:bg-red-800 text-white font-bold px-8 py-3 rounded-xl transition flex items-center gap-2">
-                        <span>Patient Details</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </button>
+                <div class="pt-4 flex justify-between">
+                    <x-ui.button type="button" @click="step = 2" variant="secondary">Back</x-ui.button>
+                    <x-ui.button type="button" @click="if(selectedSlot) { errorMessage = ''; step = 4; } else { errorMessage = 'Please select an available time slot.'; }" variant="primary" size="lg" icon="arrow-right">
+                        Patient Details
+                    </x-ui.button>
                 </div>
             </div>
 
-            <!-- STEP 4: Patient Details -->
+            <!-- STEP 4: Patient Details & Consent -->
             <div x-show="step === 4" x-cloak class="space-y-6">
-                <h3 class="text-xl font-bold font-heading text-white mb-4">Step 4: Patient Contact Details</h3>
+                <div class="bg-[#F7F5F0] border border-[#E6E9E5] rounded-2xl p-4 text-xs text-[#53615D] flex flex-wrap gap-4 justify-between">
+                    <span><strong class="text-[#182B28]">Procedure:</strong> <span x-text="selectedServiceName"></span></span>
+                    <span><strong class="text-[#182B28]">Specialist:</strong> <span x-text="selectedSpecialistName"></span></span>
+                    <span><strong class="text-[#182B28]">When:</strong> <span x-text="appointmentDate + ' at ' + selectedSlot"></span></span>
+                </div>
+
+                <h2 class="text-xl font-bold text-[#182B28]">Step 4: Patient Contact &amp; Consent</h2>
+
+                <!-- Honeypot -->
+                <input type="text" x-model="websiteHp" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Full Name *</label>
-                        <input type="text" x-model="patientName" placeholder="e.g. Muhammad Ali" 
-                               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-red-600 outline-none">
+                        <label for="patient-name" class="block text-xs font-semibold text-[#182B28] mb-1.5">Full Name <span class="text-[#A70000]">*</span></label>
+                        <input id="patient-name" type="text" x-model="patientName" placeholder="e.g. Muhammad Ali" required class="mc-control">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Phone / WhatsApp Number *</label>
-                        <input type="text" x-model="patientPhone" placeholder="e.g. +92 300 1234567" 
-                               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-red-600 outline-none">
+                        <label for="patient-phone" class="block text-xs font-semibold text-[#182B28] mb-1.5">Mobile / WhatsApp <span class="text-[#A70000]">*</span></label>
+                        <input id="patient-phone" type="tel" x-model="patientPhone" placeholder="e.g. +92 300 1234567" required class="mc-control">
                     </div>
 
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Email Address *</label>
-                        <input type="email" x-model="patientEmail" placeholder="e.g. patient@example.com" 
-                               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-red-600 outline-none">
+                        <label for="patient-email" class="block text-xs font-semibold text-[#182B28] mb-1.5">Email Address <span class="text-[#A70000]">*</span></label>
+                        <input id="patient-email" type="email" x-model="patientEmail" placeholder="e.g. patient@example.com" required class="mc-control">
                     </div>
 
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Medical History / Clinical Notes (Optional)</label>
-                        <textarea x-model="patientNotes" rows="3" placeholder="Mention any specific cosmetic goals, allergies, or previous treatments..." 
-                                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:ring-2 focus:ring-red-600 outline-none"></textarea>
+                        <label for="patient-notes" class="block text-xs font-semibold text-[#182B28] mb-1.5">Clinical Notes / Concerns (Encrypted at Rest, Optional)</label>
+                        <textarea id="patient-notes" x-model="patientNotes" rows="3" placeholder="Mention symptoms, allergies, or preferred consultation goals..." class="mc-control"></textarea>
+                    </div>
+
+                    <div class="md:col-span-2 bg-[#F7F5F0] p-4 rounded-xl border border-[#E6E9E5]">
+                        <label for="consent-check" class="flex items-start gap-3 text-xs text-[#53615D] cursor-pointer">
+                            <input id="consent-check" type="checkbox" x-model="consentAccepted" class="mt-0.5 rounded border-[#CDD4CE] text-[#063833] focus:ring-[#063833]">
+                            <span>
+                                I consent to Maxcare Clinics securely recording my contact and clinical notes for appointment coordination under the
+                                <a href="{{ route('legal.privacy') }}" target="_blank" class="text-[#063833] font-semibold underline">Privacy Policy</a> and
+                                <a href="{{ route('legal.terms') }}" target="_blank" class="text-[#063833] font-semibold underline">Terms of Service</a>.
+                            </span>
+                        </label>
                     </div>
                 </div>
 
-                <div class="mt-8 flex justify-between">
-                    <button @click="step = 3" class="bg-slate-800 hover:bg-slate-700 text-white font-medium px-6 py-3 rounded-xl transition">Back</button>
-                    <button @click="submitBooking()" :disabled="submitting" 
-                            class="bg-gradient-to-r from-red-700 to-rose-700 hover:from-red-800 hover:to-rose-800 text-white font-bold px-8 py-3 rounded-xl transition shadow-lg flex items-center gap-2">
+                <div class="pt-4 flex justify-between">
+                    <x-ui.button type="button" @click="step = 3" variant="secondary">Back</x-ui.button>
+                    <button type="button" @click="submitBooking()" :disabled="submitting"
+                            class="inline-flex items-center justify-center gap-2 bg-[#063833] hover:bg-[#042925] disabled:opacity-50 text-white font-semibold text-sm px-7 py-3.5 rounded-xl transition">
                         <span x-text="submitting ? 'Confirming...' : 'Confirm Priority Booking'"></span>
-                        <i data-lucide="check-circle" class="w-5 h-5"></i>
+                        <i data-lucide="check-circle" aria-hidden="true" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- STEP 5: Booking Confirmation Modal -->
+            <!-- STEP 5: Confirmation + ICS + WhatsApp -->
             <div x-show="step === 5" x-cloak class="text-center py-6 space-y-6">
-                <div class="w-20 h-20 bg-red-950/80 text-rose-400 rounded-full flex items-center justify-center mx-auto border-2 border-red-600 animate-bounce">
-                    <i data-lucide="check-check" class="w-10 h-10"></i>
+                <div class="w-16 h-16 bg-[#ECFDF5] text-[#166534] rounded-full flex items-center justify-center mx-auto border border-[#166534]/20">
+                    <i data-lucide="check-check" aria-hidden="true" class="w-8 h-8"></i>
                 </div>
 
-                <h3 class="text-3xl font-extrabold font-heading text-white">Priority Booking Recorded!</h3>
-                
-                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 max-w-md mx-auto space-y-3 text-left">
-                    <div class="flex justify-between border-b border-slate-800 pb-2">
-                        <span class="text-xs text-slate-400">Reference Token</span>
-                        <span class="text-sm font-mono font-bold text-rose-400" x-text="confirmationData.reference_no"></span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#182B28]">Priority Booking Recorded</h2>
+                    <p class="text-xs text-[#53615D] mt-1">Keep your reference token ready for rapid QR check-in at Rawalpindi HQ.</p>
+                </div>
+
+                <div class="bg-[#F7F5F0] p-6 rounded-2xl border border-[#E6E9E5] max-w-md mx-auto space-y-3 text-left text-sm">
+                    <div class="flex justify-between border-b border-[#E6E9E5] pb-2">
+                        <span class="text-xs text-[#53615D]">Reference Token</span>
+                        <span class="font-mono font-bold text-[#063833]" x-text="confirmationData.reference_no"></span>
                     </div>
-                    <div class="flex justify-between border-b border-slate-800 pb-2">
-                        <span class="text-xs text-slate-400">Patient</span>
-                        <span class="text-sm font-semibold text-white" x-text="confirmationData.patient_name"></span>
+                    <div class="flex justify-between border-b border-[#E6E9E5] pb-2" x-show="confirmationData.mrn">
+                        <span class="text-xs text-[#53615D]">Patient MRN</span>
+                        <span class="font-mono text-xs font-semibold text-[#182B28]" x-text="confirmationData.mrn"></span>
                     </div>
-                    <div class="flex justify-between border-b border-slate-800 pb-2">
-                        <span class="text-xs text-slate-400">Procedure</span>
-                        <span class="text-sm font-semibold text-rose-300" x-text="selectedServiceName"></span>
+                    <div class="flex justify-between border-b border-[#E6E9E5] pb-2">
+                        <span class="text-xs text-[#53615D]">Patient</span>
+                        <span class="font-semibold text-[#182B28]" x-text="confirmationData.patient_name"></span>
                     </div>
-                    <div class="flex justify-between border-b border-slate-800 pb-2">
-                        <span class="text-xs text-slate-400">Doctor</span>
-                        <span class="text-sm font-semibold text-white" x-text="selectedSpecialistName"></span>
+                    <div class="flex justify-between border-b border-[#E6E9E5] pb-2">
+                        <span class="text-xs text-[#53615D]">Procedure</span>
+                        <span class="font-semibold text-[#063833]" x-text="confirmationData.service_name || selectedServiceName"></span>
+                    </div>
+                    <div class="flex justify-between border-b border-[#E6E9E5] pb-2">
+                        <span class="text-xs text-[#53615D]">Specialist</span>
+                        <span class="font-semibold text-[#182B28]" x-text="confirmationData.specialist_name || selectedSpecialistName"></span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-xs text-slate-400">Date & Slot</span>
-                        <span class="text-sm font-bold text-rose-300" x-text="confirmationData.date + ' at ' + confirmationData.time"></span>
+                        <span class="text-xs text-[#53615D]">Date &amp; Slot</span>
+                        <span class="font-bold text-[#182B28]" x-text="confirmationData.date + ' at ' + confirmationData.time"></span>
                     </div>
                 </div>
 
-                <div class="pt-4 flex flex-col sm:flex-row gap-4 justify-center">
-                    <a :href="whatsappUrl" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-4 rounded-xl transition shadow-xl flex items-center justify-center gap-3">
-                        <i data-lucide="message-square" class="w-5 h-5"></i>
-                        <span>Confirm Instant via WhatsApp</span>
+                <div class="pt-2 flex flex-wrap gap-3 justify-center">
+                    <a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="bg-[#128C7E] hover:bg-[#0E7065] text-white font-semibold px-6 py-3 rounded-xl transition inline-flex items-center gap-2 text-sm">
+                        <i data-lucide="message-circle" aria-hidden="true" class="w-4 h-4"></i>
+                        <span>Confirm via WhatsApp</span>
                     </a>
-                    <a href="{{ route('home') }}" class="bg-slate-800 hover:bg-slate-700 text-white font-medium px-6 py-4 rounded-xl transition">
-                        Return to Homepage
+                    <a :href="icsUrl" class="bg-[#063833] hover:bg-[#042925] text-white font-semibold px-6 py-3 rounded-xl transition inline-flex items-center gap-2 text-sm">
+                        <i data-lucide="calendar-plus" aria-hidden="true" class="w-4 h-4"></i>
+                        <span>Add to Calendar (.ics)</span>
                     </a>
+                    <x-ui.button :href="route('home')" variant="secondary" size="md">Return Home</x-ui.button>
                 </div>
             </div>
 
         </div>
     </div>
-</div>
+</section>
 
 <script>
     function bookingEngine() {
+        const allSpecialists = @js($allSpecialistsJs);
+
         return {
-            step: 1,
-            selectedService: {{ request('service_id') ?? 'null' }},
-            selectedServiceName: '',
-            selectedCategoryName: '',
-            selectedSpecialist: {{ request('specialist_id') ?? 'null' }},
-            selectedSpecialistName: 'Next Available Specialist',
-            appointmentDate: '{{ date("Y-m-d", strtotime("+1 day")) }}',
+            step: {{ $preselectedService && $preselectedSpecialist ? 3 : ($preselectedService ? 2 : 1) }},
+            allSpecialists,
+            selectedService: @js($preselectedService?->id),
+            selectedServiceName: @js($preselectedService?->title ?? ''),
+            selectedCategoryName: @js($preselectedService?->category?->title ?? ''),
+            selectedDuration: @js($preselectedService?->duration_minutes ?? 30),
+            selectedSpecialist: @js($preselectedSpecialist?->id),
+            selectedSpecialistName: @js($preselectedSpecialist?->name ?? 'Next Available Specialist'),
+            appointmentDate: @js($preselectedDate),
             selectedSlot: '',
             patientName: '',
             patientPhone: '',
             patientEmail: '',
             patientNotes: '',
+            consentAccepted: false,
+            websiteHp: '',
             availableSlots: [],
             slotReason: null,
             loadingSlots: false,
@@ -279,42 +301,62 @@
             errorMessage: '',
             confirmationData: {},
             whatsappUrl: '#',
+            icsUrl: '#',
+
+            init() {
+                if (this.step === 3) {
+                    this.fetchSlots();
+                }
+            },
+
+            selectService(id, title, catTitle, duration) {
+                this.selectedService = id;
+                this.selectedServiceName = title;
+                this.selectedCategoryName = catTitle;
+                this.selectedDuration = duration;
+                this.errorMessage = '';
+            },
+
+            filteredSpecialists() {
+                if (!this.selectedService) return this.allSpecialists;
+                const matched = this.allSpecialists.filter(d => !d.service_ids.length || d.service_ids.includes(this.selectedService));
+                return matched.length ? matched : this.allSpecialists;
+            },
 
             fetchSlots() {
-                if(!this.appointmentDate) return;
+                if (!this.appointmentDate) return;
                 this.loadingSlots = true;
                 this.errorMessage = '';
                 this.availableSlots = [];
                 this.slotReason = null;
-                
-                let url = `{{ route('booking.slots') }}?date=${encodeURIComponent(this.appointmentDate)}`;
-                if(this.selectedSpecialist) {
-                    url += `&specialist_id=${encodeURIComponent(this.selectedSpecialist)}`;
-                }
 
-                fetch(url, {
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                })
+                let url = `{{ route('booking.slots') }}?date=${encodeURIComponent(this.appointmentDate)}`;
+                if (this.selectedService) url += `&service_id=${encodeURIComponent(this.selectedService)}`;
+                if (this.selectedSpecialist) url += `&specialist_id=${encodeURIComponent(this.selectedSpecialist)}`;
+
+                fetch(url, { headers: { 'Accept': 'application/json' } })
                     .then(res => res.json())
                     .then(data => {
                         this.loadingSlots = false;
-                        if(data.available) {
+                        if (data.available) {
                             this.availableSlots = data.slots;
                         } else {
                             this.slotReason = data.reason;
                         }
                     })
-                    .catch(err => {
+                    .catch(() => {
                         this.loadingSlots = false;
-                        this.slotReason = 'Failed to fetch slots. Please try another date.';
+                        this.slotReason = 'Failed to fetch live slots. Please try another date.';
                     });
             },
 
             submitBooking() {
-                if(!this.patientName || !this.patientPhone || !this.patientEmail) {
-                    this.errorMessage = 'Please complete all required contact details.';
+                if (!this.patientName || !this.patientPhone || !this.patientEmail) {
+                    this.errorMessage = 'Please complete all required patient contact details.';
+                    return;
+                }
+                if (!this.consentAccepted) {
+                    this.errorMessage = 'Please accept the Privacy Policy and Terms of Service to confirm your booking.';
                     return;
                 }
                 this.submitting = true;
@@ -335,23 +377,32 @@
                         patient_name: this.patientName,
                         patient_phone: this.patientPhone,
                         patient_email: this.patientEmail,
-                        patient_notes: this.patientNotes
+                        patient_notes: this.patientNotes,
+                        consent_accepted: this.consentAccepted ? 1 : 0,
+                        website_hp: this.websiteHp
                     })
                 })
-                .then(res => res.json())
-                .then(data => {
+                .then(async res => {
+                    const data = await res.json();
                     this.submitting = false;
-                    if(data.success) {
+                    if (res.ok && data.success) {
                         this.confirmationData = data.appointment;
                         this.whatsappUrl = data.whatsapp_url;
+                        this.icsUrl = data.ics_url;
                         this.step = 5;
+                    } else if (res.status === 409) {
+                        this.errorMessage = data.message || 'That slot was just booked. Refreshing available times...';
+                        this.step = 3;
+                        this.selectedSlot = '';
+                        this.fetchSlots();
                     } else {
-                        this.errorMessage = data.message || 'Error processing request.';
+                        const firstErr = data.errors ? Object.values(data.errors)[0][0] : null;
+                        this.errorMessage = firstErr || data.message || 'Unable to process request.';
                     }
                 })
-                .catch(err => {
+                .catch(() => {
                     this.submitting = false;
-                    this.errorMessage = 'Failed to submit appointment. Please check connection.';
+                    this.errorMessage = 'Network error submitting appointment. Please check your connection.';
                 });
             }
         }

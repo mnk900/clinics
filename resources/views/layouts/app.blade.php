@@ -1,297 +1,245 @@
+@php
+    $waDigits = \App\Models\ClinicSetting::whatsappDigits();
+    $siteLogo = \App\Models\ClinicSetting::getValue('site_logo', 'images/logo.png');
+    $siteTagline = \App\Models\ClinicSetting::getValue('site_tagline', 'Care Comes First, Confidence Follows.');
+    $clinicEmail = $clinicSettings['clinic_email'] ?? $clinicSettings['email_primary'] ?? 'info@maxcareclinics.pk';
+    $clinicPhone = $clinicSettings['phone_mobile'] ?? '+92 300 0559132';
+    $clinicAddress = $clinicSettings['address_street'] ?? 'Plot #153B, 4th Road, Satellite Town, Chandni Chowk, Rawalpindi, Punjab 46000, PK';
+    $openSummary = $clinicHoursSummary['open_summary'] ?? 'Saturday – Thursday: 10:00 AM – 10:00 PM';
+    $closedSummary = $clinicHoursSummary['closed_summary'] ?? 'Friday: Closed';
+
+    $openDaysSchema = ($clinicHoursSummary['rows'] ?? collect())
+        ->where('is_closed', false)
+        ->map(fn ($r) => $r->dayName())
+        ->values()
+        ->all();
+    $firstOpenRow = ($clinicHoursSummary['rows'] ?? collect())->where('is_closed', false)->first();
+
+    $clinicSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'MedicalClinic',
+        'name' => 'Maxcare Clinics',
+        'url' => url('/'),
+        'logo' => asset($siteLogo),
+        'image' => asset($siteLogo),
+        'telephone' => $clinicPhone,
+        'email' => $clinicEmail,
+        'slogan' => $siteTagline,
+        'description' => 'Premier dental, oral & maxillofacial surgery, aesthetic, and clinical healthcare centre in Rawalpindi serving local and MAXCARE INTERNATIONAL patients.',
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => $clinicAddress,
+            'addressLocality' => 'Rawalpindi',
+            'addressRegion' => 'Punjab',
+            'postalCode' => '46000',
+            'addressCountry' => 'PK',
+        ],
+        'geo' => [
+            '@type' => 'GeoCoordinates',
+            'latitude' => 33.6331,
+            'longitude' => 73.0664,
+        ],
+        'openingHoursSpecification' => [
+            '@type' => 'OpeningHoursSpecification',
+            'dayOfWeek' => ! empty($openDaysSchema) ? $openDaysSchema : ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+            'opens' => $firstOpenRow ? substr((string) $firstOpenRow->open_time, 0, 5) : '10:00',
+            'closes' => $firstOpenRow ? substr((string) $firstOpenRow->close_time, 0, 5) : '22:00',
+        ],
+    ];
+@endphp
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    
-    <title>@yield('title', 'Maxcare Clinics | Advanced Dental, Aesthetic & Hair Restoration Rawalpindi')</title>
-    <meta name="description" content="@yield('meta_description', 'Maxcare Clinics Rawalpindi - Care Comes First, Confidence Follows. Premier aesthetic dermatology, FUE hair transplant, and 3D digital dentistry clinic at Chandni Chowk, Rawalpindi.')">
-    <link rel="canonical" href="https://maxcareclinics.pk{{ request()->getPathInfo() }}">
-    <link rel="icon" type="image/png" href="{{ asset(\App\Models\ClinicSetting::getValue('site_logo', 'images/logo.png')) }}">
 
-    <!-- Google Fonts: Outfit & Inter -->
+    <title>@yield('title', 'Maxcare Clinics | Dental, Aesthetics & Hair Restoration Rawalpindi')</title>
+    <meta name="description" content="@yield('meta_description', 'Maxcare Clinics Rawalpindi — Care Comes First, Confidence Follows. Dental Care, Aesthetics & Dermatology, Hair Restoration, Medical Camps, and MAXCARE INTERNATIONAL.')">
+    <link rel="canonical" href="@yield('canonical_url', url()->current())">
+    <link rel="icon" type="image/png" href="{{ asset($siteLogo) }}">
+
+    <!-- OpenGraph & Twitter Cards -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Maxcare Clinics">
+    <meta property="og:title" content="@yield('og_title', trim($__env->yieldContent('title', 'Maxcare Clinics Rawalpindi')))">
+    <meta property="og:description" content="@yield('og_description', trim($__env->yieldContent('meta_description', 'Care Comes First, Confidence Follows. Accredited clinical care in Rawalpindi.')))">
+    <meta property="og:url" content="@yield('canonical_url', url()->current())">
+    <meta property="og:image" content="@yield('og_image', asset($siteLogo))">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Google Fonts: Plus Jakarta Sans (Headings) & Inter (Body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS 3.4 CDN & Alpine.js CDN -->
+    <!-- Tailwind CSS + Centralized Design System -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        red: {
-                            50: '#FEF2F2',
-                            100: '#FEE2E2',
-                            600: '#DC2626',
-                            700: '#B91C1C',
-                            800: '#991B1B',
-                            900: '#7F1D1D',
-                            950: '#450A0A',
-                        },
-                        rose: {
-                            50: '#FFF1F2',
-                            100: '#FFE4E6',
-                            500: '#F43F5E',
-                            600: '#E11D48',
-                            700: '#BE123C',
-                            800: '#9F1239',
-                            900: '#881337',
-                        },
-                        slate: {
-                            900: '#0F172A',
-                            950: '#020617',
+                        mc: {
+                            teal: '#063833',
+                            red: '#A70000',
+                            ivory: '#F7F5F0',
+                            gold: '#C6A66B',
+                            ink: '#182B28',
+                            body: '#53615D',
+                            border: '#E6E9E5',
+                            whatsapp: '#128C7E',
                         }
                     },
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        heading: ['Outfit', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{{ asset('css/maxcare-design-system.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
 
-    <!-- MedicalClinic & LocalBusiness JSON-LD Schema -->
-    <script type="application/ld+json">
-    {
-      "@@context": "https://schema.org",
-      "@@type": "MedicalClinic",
-      "name": "Maxcare Clinics",
-      "url": "https://maxcareclinics.pk/",
-      "logo": "https://maxcareclinics.pk/{{ \App\Models\ClinicSetting::getValue('site_logo', 'images/logo.png') }}",
-      "telephone": "{{ $clinicSettings['phone_mobile'] ?? '+92-300-0000000' }}",
-      "priceRange": "$$",
-      "image": "https://maxcareclinics.pk/{{ \App\Models\ClinicSetting::getValue('site_logo', 'images/logo.png') }}",
-      "slogan": "{{ \App\Models\ClinicSetting::getValue('site_tagline', 'Care Comes First, Confidence Follows.') }}",
-      "description": "Modern healthcare and aesthetic clinic dedicated to advanced dental, aesthetic dermatology, and hair restoration solutions in Rawalpindi.",
-      "address": {
-        "@@type": "PostalAddress",
-        "streetAddress": "{{ $clinicSettings['address_street'] ?? 'Plot #153B, 4th Road, Satellite Town, Chandni Chowk' }}",
-        "addressLocality": "Rawalpindi",
-        "addressRegion": "Punjab",
-        "postalCode": "46000",
-        "addressCountry": "PK"
-      },
-      "geo": {
-        "@@type": "GeoCoordinates",
-        "latitude": 33.6331,
-        "longitude": 73.0664
-      },
-      "openingHoursSpecification": {
-        "@@type": "OpeningHoursSpecification",
-        "dayOfWeek": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday"
-        ],
-        "opens": "10:00",
-        "closes": "20:00"
-      },
-      "medicalSpecialty": [
-        "Dermatology",
-        "PlasticSurgery",
-        "Dentistry"
-      ]
-    }
-    </script>
-
-    <style>
-        [x-cloak] { display: none !important; }
-    </style>
+    <!-- Safely Encoded MedicalClinic JSON-LD Schema -->
+    <script type="application/ld+json">{!! json_encode($clinicSchema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    @stack('structured_data')
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+<body class="mc-theme bg-white text-[#53615D] font-sans antialiased flex flex-col min-h-screen">
 
-    <!-- Top Announcement Bar -->
-    <div class="bg-slate-950 text-slate-300 text-xs py-2 px-4 border-b border-slate-900">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center gap-2">
-            <div class="flex items-center gap-4">
-                <span class="inline-flex items-center gap-1.5 text-rose-400 font-medium truncate max-w-xs sm:max-w-md">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 flex-shrink-0"></i> 
-                    <span class="truncate">{{ $clinicSettings['address_street'] ?? 'Chandni Chowk, Rawalpindi' }}</span>
-                </span>
-                <span class="hidden md:inline-flex items-center gap-1.5">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-rose-400"></i> {{ $clinicSettings['operating_hours_weekdays'] ?? 'Mon – Sat: 10:00 AM – 8:00 PM (Closed Sundays)' }}
-                </span>
-            </div>
-            <div class="flex items-center gap-4 font-medium">
-                <a href="tel:{{ $clinicSettings['phone_mobile'] ?? '+923000000000' }}" class="hover:text-rose-400 transition flex items-center gap-1">
-                    <i data-lucide="phone" class="w-3.5 h-3.5"></i> {{ $clinicSettings['phone_mobile'] ?? '+92 300 0000000' }}
-                </a>
-                <span class="text-slate-700">|</span>
-                <a href="{{ route('login') }}" class="hover:text-rose-400 transition flex items-center gap-1 text-slate-400">
-                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Staff Portal
-                </a>
-            </div>
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-[#063833] focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-xs focus:font-semibold">
+        Skip to main content
+    </a>
+
+    <!-- Primary Public Header & Navigation -->
+    <x-ui.navbar
+        :phone="$clinicPhone"
+        :hours="$openSummary . ' (' . $closedSummary . ')'"
+        :address="$clinicAddress"
+    />
+
+    <!-- Global Toast Notification Host -->
+    <x-ui.toast />
+
+    <!-- Session Flash Alerts (when present on public pages) -->
+    @if (session('success') || session('error'))
+        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
+            @if (session('success'))
+                <x-ui.alert variant="success" title="Confirmed" :dismissible="true">{{ session('success') }}</x-ui.alert>
+            @endif
+            @if (session('error'))
+                <x-ui.alert variant="danger" title="Notice" :dismissible="true">{{ session('error') }}</x-ui.alert>
+            @endif
         </div>
-    </div>
+    @endif
 
-    <!-- Main Navigation Bar -->
-    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                
-                <!-- Dynamic Logo & Tagline -->
-                <a href="{{ route('home') }}" class="flex items-center gap-3.5 group">
-                    <div class="h-12 w-12 bg-white rounded-xl p-1 border border-rose-100 shadow-sm flex items-center justify-center overflow-hidden">
-                        <img src="{{ asset(\App\Models\ClinicSetting::getValue('site_logo', 'images/logo.png')) }}" alt="Maxcare Clinics Rawalpindi" class="h-full w-full object-contain transition transform group-hover:scale-105">
-                    </div>
-                    <div>
-                        <span class="font-extrabold font-heading text-xl text-slate-900 tracking-tight block leading-tight">
-                            MAXCARE <span class="text-red-700">CLINICS</span>
-                        </span>
-                        <span class="text-[11px] font-semibold text-rose-700 block tracking-wide">
-                            {{ \App\Models\ClinicSetting::getValue('site_tagline', 'Care Comes First, Confidence Follows.') }}
-                        </span>
-                    </div>
-                </a>
-
-                <!-- Desktop Nav -->
-                <nav class="hidden md:flex items-center gap-8 font-medium text-slate-700">
-                    <a href="{{ route('home') }}" class="hover:text-red-700 transition {{ request()->routeIs('home') ? 'text-red-700 font-semibold' : '' }}">Home</a>
-                    <a href="{{ route('services.index') }}" class="hover:text-red-700 transition {{ request()->routeIs('services.*') ? 'text-red-700 font-semibold' : '' }}">Specializations</a>
-                    <a href="{{ route('home') }}#gallery" class="hover:text-red-700 transition">Transformations</a>
-                    <a href="{{ route('home') }}#doctors" class="hover:text-red-700 transition">Specialists</a>
-                    <a href="{{ route('home') }}#location" class="hover:text-red-700 transition">Location & Hours</a>
-                </nav>
-
-                <!-- Priority CTA Button -->
-                <div class="hidden sm:flex items-center gap-3">
-                    <a href="{{ route('booking.index') }}" class="inline-flex items-center gap-2 bg-gradient-to-r from-red-700 to-rose-700 hover:from-red-800 hover:to-rose-800 text-white font-semibold px-5 py-2.5 rounded-full shadow-md shadow-red-700/20 transition transform hover:-translate-y-0.5">
-                        <i data-lucide="calendar" class="w-4 h-4"></i>
-                        <span>Book Priority Appointment</span>
-                    </a>
-                </div>
-
-                <!-- Mobile Menu Button -->
-                <div class="md:hidden" x-data="{ open: false }">
-                    <button @click="open = !open" class="p-2 text-slate-600 hover:text-slate-900 focus:outline-none">
-                        <i data-lucide="menu" class="w-6 h-6"></i>
-                    </button>
-
-                    <!-- Mobile dropdown -->
-                    <div x-show="open" @click.away="open = false" x-cloak class="absolute top-20 left-0 right-0 bg-white border-b border-slate-200 p-6 shadow-xl space-y-4 flex flex-col">
-                        <a href="{{ route('home') }}" class="font-medium text-slate-800">Home</a>
-                        <a href="{{ route('services.index') }}" class="font-medium text-slate-800">Specializations</a>
-                        <a href="{{ route('home') }}#gallery" class="font-medium text-slate-800">Transformations</a>
-                        <a href="{{ route('home') }}#doctors" class="font-medium text-slate-800">Specialists</a>
-                        <a href="{{ route('home') }}#location" class="font-medium text-slate-800">Location</a>
-                        <a href="{{ route('booking.index') }}" class="w-full text-center bg-red-700 text-white font-semibold py-3 rounded-xl">Book Priority Appointment</a>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="flex-grow">
+    <main id="main-content" class="flex-grow">
         @yield('content')
     </main>
 
-    <!-- Floating WhatsApp Widget -->
-    <a href="https://wa.me/{{ $clinicSettings['phone_whatsapp'] ?? '923000000000' }}?text=Hello%20Maxcare%20Clinics!%20I%20would%20like%20to%20inquire%20about%20a%20consultation." target="_blank" class="fixed bottom-6 right-6 z-50 bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-full shadow-2xl shadow-emerald-600/40 transition transform hover:scale-110 flex items-center justify-center group" title="Chat on WhatsApp">
-        <i data-lucide="message-circle" class="w-7 h-7"></i>
-        <span class="absolute right-16 bg-slate-900 text-white text-xs font-semibold py-1.5 px-3 rounded-lg shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none">Chat with Rawalpindi Desk</span>
+    <!-- Floating WhatsApp Concierge Button (Clean E.164 Digits) -->
+    <a href="https://wa.me/{{ $waDigits }}?text={{ rawurlencode('Hello Maxcare Clinics! I would like to inquire about a consultation.') }}"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Chat with Maxcare Clinics on WhatsApp"
+       class="fixed bottom-6 right-6 z-40 bg-[#128C7E] hover:bg-[#0E7065] text-white p-3.5 rounded-full shadow-lg transition transform hover:scale-105 flex items-center justify-center group"
+       title="Chat with Rawalpindi Desk on WhatsApp">
+        <i data-lucide="message-circle" aria-hidden="true" class="w-6 h-6"></i>
+        <span class="absolute right-16 bg-[#182B28] text-white text-xs font-semibold py-1.5 px-3 rounded-lg shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none">
+            WhatsApp Reception Desk
+        </span>
     </a>
 
-    <!-- Footer -->
-    <footer class="bg-slate-950 text-slate-400 pt-16 pb-12 border-t border-slate-900 mt-20">
+    <!-- Primary Footer (#063833 Deep Clinical Teal + #C6A66B Champagne Gold Accents) -->
+    <footer class="bg-[#063833] text-white/80 pt-16 pb-10 border-t border-white/10 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 pb-12 border-b border-slate-900">
-                
-                <!-- Brand Info -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+
                 <div class="space-y-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 bg-white rounded-xl p-1 border border-slate-700 flex items-center justify-center overflow-hidden">
-                            <img src="{{ asset(\App\Models\ClinicSetting::getValue('site_logo', 'images/logo.png')) }}" alt="Maxcare Clinics Logo" class="h-full w-full object-contain">
+                        <div class="w-11 h-11 bg-white rounded-xl p-1.5 flex items-center justify-center overflow-hidden shrink-0">
+                            <img src="{{ asset($siteLogo) }}" alt="Maxcare Clinics Logo" class="h-full w-full object-contain">
                         </div>
                         <div>
-                            <span class="font-extrabold font-heading text-lg text-white tracking-tight block leading-tight">
-                                MAXCARE <span class="text-rose-500">CLINICS</span>
+                            <span class="mc-heading font-extrabold text-base text-white tracking-tight block leading-tight">
+                                MAXCARE <span class="text-[#C6A66B]">CLINICS</span>
                             </span>
-                            <span class="text-xs text-slate-400 block font-medium">Rawalpindi Headquarters</span>
+                            <span class="text-[11px] text-white/70 block font-medium">Rawalpindi Headquarters</span>
                         </div>
                     </div>
-
-                    <p class="text-sm text-slate-400 leading-relaxed">
-                        At Maxcare Clinics, {{ strtolower(\App\Models\ClinicSetting::getValue('site_tagline', 'care comes first, confidence follows.')) }} Providing world-class aesthetic dentistry, medical dermatology, and sapphire FUE hair transplants in Rawalpindi.
+                    <p class="text-xs text-white/75 leading-relaxed">
+                        {{ $siteTagline }} Delivering evidence-based dental surgery, aesthetic dermatology, and international patient care in Rawalpindi.
                     </p>
-                    <div class="flex items-center gap-2 text-rose-400 text-xs font-semibold tracking-widest uppercase">
-                        <span>{{ \App\Models\ClinicSetting::getValue('site_tagline', 'Care Comes First, Confidence Follows.') }}</span>
-                    </div>
                 </div>
 
-                <!-- Specializations -->
                 <div>
-                    <h4 class="text-white font-heading font-semibold text-lg mb-4">Core Specializations</h4>
-                    <ul class="space-y-2.5 text-sm">
-                        <li><a href="{{ route('services.category', 'dental-care') }}" class="hover:text-rose-400 transition">Hollywood Smile Design</a></li>
-                        <li><a href="{{ route('services.category', 'dental-care') }}" class="hover:text-rose-400 transition">3D Titanium Implants</a></li>
-                        <li><a href="{{ route('services.category', 'aesthetics-dermatology') }}" class="hover:text-rose-400 transition">Medical HydraFacial MD</a></li>
-                        <li><a href="{{ route('services.category', 'aesthetics-dermatology') }}" class="hover:text-rose-400 transition">Botox & Dermal Fillers</a></li>
-                        <li><a href="{{ route('services.category', 'hair-restoration') }}" class="hover:text-rose-400 transition">FUE Sapphire Hair Transplant</a></li>
-                        <li><a href="{{ route('services.category', 'hair-restoration') }}" class="hover:text-rose-400 transition">PRP Hair Regrowth Therapy</a></li>
+                    <h4 class="mc-heading text-white font-bold text-xs uppercase tracking-wider mb-4">Clinical Portal</h4>
+                    <ul class="space-y-2 text-xs text-white/75">
+                        <li><a href="{{ route('about.index') }}" class="hover:text-[#C6A66B] transition">About MAXCARE</a></li>
+                        <li><a href="{{ route('specialties.index') }}" class="hover:text-[#C6A66B] transition">Our Specialties</a></li>
+                        <li><a href="{{ route('specialties.dental') }}" class="hover:text-[#C6A66B] transition">Dental Care</a></li>
+                        <li><a href="{{ route('specialties.aesthetics') }}" class="hover:text-[#C6A66B] transition">Aesthetics &amp; Dermatology</a></li>
+                        <li><a href="{{ route('specialties.hair') }}" class="hover:text-[#C6A66B] transition">Hair Restoration</a></li>
+                        <li><a href="{{ route('doctors.index') }}" class="hover:text-[#C6A66B] transition">Our Specialists</a></li>
+                        <li><a href="{{ route('transformations.index') }}" class="hover:text-[#C6A66B] transition">Patient Transformations</a></li>
+                        <li><a href="{{ route('testimonials.index') }}" class="hover:text-[#C6A66B] transition">Patient Testimonials</a></li>
+                        <li><a href="{{ route('camps.index') }}" class="hover:text-[#C6A66B] transition">Medical &amp; Dental Camps</a></li>
+                        <li><a href="{{ route('international.index') }}" class="hover:text-[#C6A66B] transition">MAXCARE INTERNATIONAL</a></li>
                     </ul>
                 </div>
 
-                <!-- Dynamic Operating Hours -->
                 <div>
-                    <h4 class="text-white font-heading font-semibold text-lg mb-4">Clinical Hours</h4>
-                    <ul class="space-y-2 text-sm">
-                        <li class="flex justify-between py-1 border-b border-slate-900">
-                            <span>Weekdays:</span>
-                            <span class="text-white font-medium">{{ $clinicSettings['operating_hours_weekdays'] ?? 'Mon – Sat: 10:00 AM – 8:00 PM' }}</span>
+                    <h4 class="mc-heading text-white font-bold text-xs uppercase tracking-wider mb-4">Verified Clinical Hours</h4>
+                    <ul class="space-y-3 text-xs">
+                        <li class="pb-2.5 border-b border-white/10">
+                            <span class="text-white/60 block mb-0.5">Open Schedule</span>
+                            <span class="text-white font-semibold">{{ $openSummary }}</span>
                         </li>
-                        <li class="flex justify-between py-1 border-b border-slate-900">
-                            <span>Sundays:</span>
-                            <span class="text-rose-400 font-semibold">{{ $clinicSettings['operating_hours_sunday'] ?? 'Closed' }}</span>
+                        <li class="pb-2.5 border-b border-white/10">
+                            <span class="text-white/60 block mb-0.5">Weekly Off</span>
+                            <span class="text-[#C6A66B] font-semibold">{{ $closedSummary }}</span>
                         </li>
                     </ul>
-                    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-                        *Consultations are scheduled strictly by priority appointment to ensure complete patient privacy and individual attention.
+                    <p class="text-[11px] text-white/65 mt-3 leading-relaxed">
+                        Live booking availability updates automatically from our verified clinic schedule.
                     </p>
                 </div>
 
-                <!-- Dynamic Location & Contact -->
-                <div>
-                    <h4 class="text-white font-heading font-semibold text-lg mb-4">Rawalpindi Head Office</h4>
-                    <p class="text-sm leading-relaxed mb-3">
-                        {{ $clinicSettings['address_street'] ?? 'Plot #153B, 4th Road, Satellite Town, Chandni Chowk, Rawalpindi, Punjab 46000, PK' }}
-                    </p>
-                    <p class="text-sm mb-1"><strong class="text-white">Mobile:</strong> {{ $clinicSettings['phone_mobile'] ?? '+92 300 0000000' }}</p>
+                <div class="space-y-2.5 text-xs">
+                    <h4 class="mc-heading text-white font-bold text-xs uppercase tracking-wider mb-4">Rawalpindi Head Office</h4>
+                    <p class="text-white/80 leading-relaxed">{{ $clinicAddress }}</p>
+                    <p><strong class="text-white">Mobile:</strong> <a href="tel:{{ preg_replace('/\s+/', '', $clinicPhone) }}" class="hover:text-[#C6A66B]">{{ $clinicPhone }}</a></p>
                     @if(!empty($clinicSettings['phone_landline']))
-                        <p class="text-sm mb-1"><strong class="text-white">Landline:</strong> {{ $clinicSettings['phone_landline'] }}</p>
+                        <p><strong class="text-white">Landline:</strong> {{ $clinicSettings['phone_landline'] }}</p>
                     @endif
-                    <p class="text-sm mb-4"><strong class="text-white">Email:</strong> {{ $clinicSettings['clinic_email'] ?? $clinicSettings['email_primary'] ?? 'info@maxcareclinics.pk' }}</p>
-                    <a href="{{ route('booking.index') }}" class="inline-block bg-red-700 hover:bg-red-800 text-white font-semibold text-xs py-2.5 px-4 rounded-lg transition">Book Consultation</a>
+                    <p><strong class="text-white">Email:</strong> <a href="mailto:{{ $clinicEmail }}" class="hover:text-[#C6A66B]">{{ $clinicEmail }}</a></p>
+                    <div class="pt-2">
+                        <a href="{{ route('booking.index') }}" class="inline-flex items-center gap-2 bg-[#C6A66B] hover:bg-[#b59457] text-[#182B28] font-bold text-xs py-2.5 px-4 rounded-xl transition">
+                            <i data-lucide="calendar" aria-hidden="true" class="w-3.5 h-3.5"></i> Book Consultation
+                        </a>
+                    </div>
                 </div>
 
             </div>
 
-            <!-- Bottom Copyright -->
-            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-white/60 gap-4">
                 <p>&copy; {{ date('Y') }} Maxcare Clinics. All rights reserved.</p>
-                <div class="flex gap-6">
-                    <a href="#" class="hover:text-slate-400 transition">Privacy Policy</a>
-                    <a href="#" class="hover:text-slate-400 transition">Terms of Service</a>
-                    <a href="#" class="hover:text-slate-400 transition">Medical Disclaimer</a>
+                <div class="flex flex-wrap gap-5">
+                    <a href="{{ route('legal.privacy') }}" class="hover:text-white transition">Privacy Policy</a>
+                    <a href="{{ route('legal.terms-conditions') }}" class="hover:text-white transition">Terms &amp; Conditions</a>
+                    <a href="{{ route('legal.disclaimer') }}" class="hover:text-white transition">Medical Disclaimer</a>
+                    <a href="{{ route('seo.sitemap') }}" class="hover:text-white transition">Sitemap</a>
+                    <a href="{{ route('seo.robots') }}" class="hover:text-white transition">Robots.txt</a>
                 </div>
             </div>
         </div>
     </footer>
 
     <script>
-        lucide.createIcons();
+        if (window.lucide) { lucide.createIcons(); }
     </script>
+    @stack('scripts')
 </body>
 </html>
